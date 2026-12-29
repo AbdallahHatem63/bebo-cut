@@ -445,7 +445,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
       <span class="tl-sep"></span>
       <button id="btnSilence" class="btn ghost small" data-i18n="silence">كشف الصمت</button>
       <button id="btnCaptions" class="btn ghost small" data-i18n="captions">كابشن تلقائي</button>
-        <button id="btnReframe" class="btn ghost" title="يتبع الوجه ويقصّ الإطار 9:16 تلقائيًا">إطار 9:16 تلقائي</button>
+        <button id="btnReframe" class="btn ghost small" title="يتبع الوجه ويقصّ الإطار 9:16 تلقائيًا">إطار 9:16 تلقائي</button>
       <div class="tl-toolbar-spacer"></div>
       <label class="inline-field compact">
         <input type="checkbox" id="chkSnap" checked />
@@ -727,6 +727,7 @@ wr();vr();kr();rr();window.__bebo={get project(){return h.project},get selection
 </script>
 <script src="audio-polish.js"></script>
 <script src="reframe.js"></script>
+<script>
 
 (function(){
   function T(ar,en){return document.documentElement.lang==='ar'?ar:en;}
@@ -749,6 +750,7 @@ wr();vr();kr();rr();window.__bebo={get project(){return h.project},get selection
   ready();
 })();
 
+</script>
 <script src="transcript.js"></script>
 </body>
 </html>
