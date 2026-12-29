@@ -445,6 +445,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
       <span class="tl-sep"></span>
       <button id="btnSilence" class="btn ghost small" data-i18n="silence">كشف الصمت</button>
       <button id="btnCaptions" class="btn ghost small" data-i18n="captions">كابشن تلقائي</button>
+        <button id="btnReframe" class="btn ghost" title="يتبع الوجه ويقصّ الإطار 9:16 تلقائيًا">إطار 9:16 تلقائي</button>
       <div class="tl-toolbar-spacer"></div>
       <label class="inline-field compact">
         <input type="checkbox" id="chkSnap" checked />
@@ -725,6 +726,29 @@ wr();vr();kr();rr();window.__bebo={get project(){return h.project},get selection
 
 </script>
 <script src="audio-polish.js"></script>
+<script src="reframe.js"></script>
+
+(function(){
+  function T(ar,en){return document.documentElement.lang==='ar'?ar:en;}
+  function ready(){
+    var b=document.getElementById('btnReframe');
+    if(!b||!window.__bebo||!window.BeboReframe){setTimeout(ready,400);return;}
+    b.addEventListener('click',async function(){
+      if(b.dataset.busy)return;
+      b.dataset.busy='1';var label=b.textContent;b.textContent=T('جارٍ تحليل الفيديو…','Analysing…');b.disabled=true;
+      try{
+        var r=await window.BeboReframe.run(window.__bebo,{fps:4,aspect:[9,16]});
+        G(T('تم تتبّع الوجه في '+r.faces+' من '+r.samples+' عيّنة — الإطار الآن 9:16','Tracked the face in '+r.faces+' of '+r.samples+' samples — frame is now 9:16'));
+      }catch(e){
+        G(String(e&&e.message||e));
+      }finally{
+        b.textContent=label;b.disabled=false;delete b.dataset.busy;
+      }
+    });
+  }
+  ready();
+})();
+
 <script src="transcript.js"></script>
 </body>
 </html>
