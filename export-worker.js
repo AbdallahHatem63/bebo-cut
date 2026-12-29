@@ -6,6 +6,7 @@ import './render-core.js';
 import './export-core.js';
 import './mp4-demux.js';
 import { Muxer, ArrayBufferTarget } from './mp4-muxer.mjs';
+import { cutout } from './bgremove.js';
 
 const RC = globalThis.BeboRender;
 const EX = globalThis.BeboExport;
@@ -358,7 +359,12 @@ async function run(msg) {
       if (!src) continue;
       const st = RC.kt(c, t, v.frozen);
       const drawable = await src.frameAt(st);
-      if (drawable) pool.videos.set(c.assetId, drawable);
+      if (!drawable) continue;
+      if (c.bgRemove) {
+        const cut = await cutoutFor(c.assetId, drawable);
+        if (cut) { pool.videos.set(c.assetId, cut); continue; }
+      }
+      pool.videos.set(c.assetId, drawable);
     }
 
     const tB = performance.now();
@@ -401,8 +407,34 @@ async function run(msg) {
     bytes: buffer.byteLength,
     elapsed,
     timing: { decode: Math.round(tDecode), draw: Math.round(tDraw), encode: Math.round(tEncode) },
+    bgError: bgError ? String(bgError.message || bgError) : null,
   }, [buffer]);
 }
+
+
+/* background removal: one composed canvas per clip, reused every frame */
+const cutBuffers = new Map();
+async function cutoutFor(assetId, drawable) {
+  try {
+    const w = drawable.displayWidth || drawable.width;
+    const h = drawable.displayHeight || drawable.height;
+    if (!w || !h) return null;
+    let b = cutBuffers.get(assetId);
+    if (!b || b.src.width !== w || b.src.height !== h) {
+      b = { src: new OffscreenCanvas(w, h), out: new OffscreenCanvas(w, h) };
+      cutBuffers.set(assetId, b);
+    }
+    const sctx = b.src.getContext('2d');
+    sctx.clearRect(0, 0, w, h);
+    sctx.drawImage(drawable, 0, 0, w, h);
+    await cutout(b.src, b.out);
+    return b.out;
+  } catch (e) {
+    bgError = e;
+    return null;
+  }
+}
+let bgError = null;
 
 function waitQueue(encoder) {
   return new Promise((resolve) => {
