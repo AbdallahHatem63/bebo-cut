@@ -346,6 +346,9 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
 .tr-word:hover .tr-cut{opacity:1}
 .tr-edit{width:96px;font-size:13px;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--text);padding:2px 4px}
 .cap-note{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.6;border-inline-start:2px solid var(--accent-line);padding-inline-start:8px}
+.audio-polish{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)}
+.audio-polish .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer}
+.audio-polish .chk input{accent-color:var(--accent);width:14px;height:14px}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c0e'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%233ECF8E'/%3E%3C/svg%3E" />
 </head>
@@ -480,6 +483,11 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
             <option value="low" data-i18n="qualityLow">أقل حجمًا</option>
           </select>
         </label>
+        <div class="audio-polish" id="audioPolish">
+          <label class="chk"><input type="checkbox" id="chkDenoise" checked><span>إزالة الضوضاء</span></label>
+          <label class="chk"><input type="checkbox" id="chkLufs" checked><span>تطبيع الصوت على ‎-14 LUFS</span></label>
+          <label class="chk"><input type="checkbox" id="chkDuck" checked><span>خفض الموسيقى وقت الكلام</span></label>
+        </div>
       </div>
       <div class="progress-wrap hidden" id="progressWrap">
         <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -680,11 +688,20 @@ var BeboExportWorker={async run(o){
   if(wantsAudio){
     onProgress&&onProgress({phase:"audio",value:0});
     try{
-      let mixed=await Gs(project,pool,duration,48e3,signal||{cancelled:!1});
+      let opts={denoise:!!(document.getElementById("chkDenoise")||{}).checked,
+                normalize:!!(document.getElementById("chkLufs")||{}).checked,
+                duck:!!(document.getElementById("chkDuck")||{}).checked},
+        mixed=null,audioInfo=null;
+      if(window.BeboAudio){
+        let polished=await window.BeboAudio.polish(project,pool,duration,48e3,opts);
+        if(polished){mixed=polished.buffer;audioInfo=polished.info;}
+      }
+      if(!mixed)mixed=await Gs(project,pool,duration,48e3,signal||{cancelled:!1});
       if(mixed){
         let ch=[];for(let i=0;i<Math.min(2,mixed.numberOfChannels);i+=1)ch.push(mixed.getChannelData(i).slice());
         if(ch.length===1)ch.push(ch[0].slice());
         audio={sampleRate:mixed.sampleRate,length:mixed.length,channels:ch};
+        if(audioInfo)window.__lastAudioInfo=audioInfo;
         onProgress&&onProgress({phase:"audio",value:1});
       }
     }catch(e){}
@@ -707,6 +724,7 @@ var BeboExportWorker={async run(o){
 wr();vr();kr();rr();window.__bebo={get project(){return h.project},get selection(){return h.selection},pool:ne,player:()=>_,timeline:()=>O,addTextClip:zn,addStickerClip:ki,addClipFromAsset:De,importFiles:Nt,commit:N,select:xe,splitAtPlayhead:Vt,deleteClip:Ht,mergeWithNext:bi,undo:_n,redo:Ut,cutRange:Ue,cutRanges:mi,detectSilence:e=>An(ne,On().assetId,e),exportProject:e=>Tn({project:h.project,pool:ne,quality:e}),buildCaptionClips:Pn,wordsFromResult:In,removeFillers:Dn,canExport:$t,exportSupport:Cn};
 
 </script>
+<script src="audio-polish.js"></script>
 <script src="transcript.js"></script>
 </body>
 </html>
