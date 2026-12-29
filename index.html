@@ -349,6 +349,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
 .audio-polish{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft)}
 .audio-polish .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text);cursor:pointer}
 .audio-polish .chk input{accent-color:var(--accent);width:14px;height:14px}
+.btn.on{background:rgba(62,207,142,.18);border-color:var(--accent);color:var(--accent)}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0c0e'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%233ECF8E'/%3E%3C/svg%3E" />
 </head>
@@ -446,6 +447,7 @@ input[type="checkbox"]{accent-color:var(--accent);width:14px;height:14px}
       <button id="btnSilence" class="btn ghost small" data-i18n="silence">كشف الصمت</button>
       <button id="btnCaptions" class="btn ghost small" data-i18n="captions">كابشن تلقائي</button>
         <button id="btnReframe" class="btn ghost small" title="يتبع الوجه ويقصّ الإطار 9:16 تلقائيًا">إطار 9:16 تلقائي</button>
+        <button id="btnBgRemove" class="btn ghost small" title="يفصل الشخص عن الخلفية عند التصدير">إزالة الخلفية</button>
       <div class="tl-toolbar-spacer"></div>
       <label class="inline-field compact">
         <input type="checkbox" id="chkSnap" checked />
@@ -747,6 +749,32 @@ wr();vr();kr();rr();window.__bebo={get project(){return h.project},get selection
       }
     });
   }
+  // background removal toggle for the selected clip
+  function wireBg(){
+    var b=document.getElementById('btnBgRemove');
+    if(!b||!window.__bebo){setTimeout(wireBg,400);return;}
+    var sync=function(){
+      var bebo=window.__bebo,sel=bebo.selection;
+      var c=sel?bebo.project.clips.find(function(x){return x.id===sel;}):null;
+      var on=!!(c&&c.type==='video'&&c.bgRemove);
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    };
+    b.addEventListener('click',function(){
+      var bebo=window.__bebo,sel=bebo.selection;
+      var c=sel?bebo.project.clips.find(function(x){return x.id===sel;}):null;
+      if(!c||c.type!=='video'){G(T('اختر مقطع فيديو من التايم لاين أولًا','Select a video clip first'));return;}
+      c.bgRemove=!c.bgRemove;
+      bebo.commit('bg-remove');
+      sync();
+      G(c.bgRemove
+        ? T('إزالة الخلفية شغالة — هتظهر في الفيديو المصدَّر','Background removal is on — it applies to the exported video')
+        : T('تم إلغاء إزالة الخلفية','Background removal off'));
+    });
+    setInterval(sync,1000);
+    sync();
+  }
+  wireBg();
   ready();
 })();
 
