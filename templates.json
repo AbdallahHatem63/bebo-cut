@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "intro-916",
+      "name": { "ar": "إنترو 9:16", "en": "9:16 intro" },
+      "size": [1080, 1920],
+      "bg": "#0B0F12",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 2.4, "text": { "ar": "اسمك هنا", "en": "Your name" }, "fontSize": 92, "anim": "pop", "y": 0.42, "color": "#FFFFFF", "bold": true },
+        { "track": "text", "start": 2.4, "dur": 2.2, "text": { "ar": "جاهز للتصوير", "en": "Ready to shoot" }, "fontSize": 46, "anim": "fade", "y": 0.52, "color": "#3ECF8E" }
+      ]
+    },
+    {
+      "id": "youtube-169",
+      "name": { "ar": "يوتيوب 16:9", "en": "16:9 YouTube" },
+      "size": [1920, 1080],
+      "bg": "#000000",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 3, "text": { "ar": "عنوان الفيديو", "en": "Video title" }, "fontSize": 96, "anim": "fade", "y": 0.44 },
+        { "track": "text", "start": 0.4, "dur": 2.6, "text": { "ar": "وصف قصير", "en": "Short subtitle" }, "fontSize": 44, "anim": "fade", "y": 0.58, "color": "#B9C3CC" }
+      ]
+    },
+    {
+      "id": "quote-11",
+      "name": { "ar": "اقتباس 1:1", "en": "1:1 quote" },
+      "size": [1080, 1080],
+      "bg": "#101820",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 3.5, "text": { "ar": "اقتباس قصير\nبخط كبير", "en": "A short quote\nin large type" }, "fontSize": 82, "anim": "fade", "bg": true, "bgColor": "#000000", "y": 0.5 }
+      ]
+    },
+    {
+      "id": "lower-third-169",
+      "name": { "ar": "لور ثيرد 16:9", "en": "16:9 lower third" },
+      "size": [1920, 1080],
+      "bg": "#0B0F12",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 4, "text": { "ar": "الاسم الكامل", "en": "Full name" }, "fontSize": 54, "anim": "slideRight", "align": "right", "x": 0.78, "y": 0.78, "bold": true },
+        { "track": "text", "start": 0, "dur": 4, "text": { "ar": "المسمى الوظيفي", "en": "Job title" }, "fontSize": 34, "anim": "slideRight", "align": "right", "x": 0.78, "y": 0.86, "color": "#3ECF8E" }
+      ]
+    },
+    {
+      "id": "story-916",
+      "name": { "ar": "ستوري إعلان 9:16", "en": "9:16 promo story" },
+      "size": [1080, 1920],
+      "bg": "#151019",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 1.6, "text": { "ar": "خصم 50%", "en": "50% off" }, "fontSize": 130, "anim": "pop", "y": 0.38, "color": "#FFD166" },
+        { "track": "text", "start": 1.6, "dur": 2.4, "text": { "ar": "لفترة محدودة\nاطلب الآن", "en": "Limited time\nOrder now" }, "fontSize": 64, "anim": "fade", "y": 0.5 }
+      ]
+    },
+    {
+      "id": "title-169",
+      "name": { "ar": "تايتل كارد 16:9", "en": "16:9 title card" },
+      "size": [1920, 1080],
+      "bg": "#000000",
+      "clips": [
+        { "track": "text", "start": 0, "dur": 3, "text": { "ar": "الفصل الأول", "en": "Chapter one" }, "fontSize": 110, "anim": "fade", "y": 0.46 },
+        { "track": "text", "start": 0.6, "dur": 2.4, "text": { "ar": "ابدأ الحكاية", "en": "The story begins" }, "fontSize": 40, "anim": "fade", "y": 0.6, "color": "#8B939B" }
+      ]
+    }
+  ]
+}

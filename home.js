@@ -109,26 +109,42 @@
     for (var k in extra || {}) c[k] = extra[k];
     return c;
   }
-  var TEMPLATES = [
+  var BUILTIN = [
     function () {
       var p = baseProject(T('قالب: إنترو 9:16', 'Template: 9:16 intro'), 1080, 1920, '#0B0F12');
-      p.tracks[1].name = 'overlay';
       p.clips.push(textClip(p.tracks[2].id, 0, 2.4, T('اسمك هنا', 'Your name'), { fontSize: 92, anim: 'pop', y: 0.42 }));
       p.clips.push(textClip(p.tracks[2].id, 2.4, 2.2, T('جاهز للتصوير', 'Ready to shoot'), { fontSize: 46, anim: 'fade', color: '#3ECF8E', y: 0.52 }));
       return p;
     },
-    function () {
-      var p = baseProject(T('قالب: يوتيوب 16:9', 'Template: 16:9 YouTube'), 1920, 1080, '#000000');
-      p.clips.push(textClip(p.tracks[2].id, 0, 3, T('عنوان الفيديو', 'Video title'), { fontSize: 96, anim: 'fade', y: 0.44 }));
-      p.clips.push(textClip(p.tracks[2].id, 0.4, 3, T('وصف قصير', 'Short subtitle'), { fontSize: 44, anim: 'fade', color: '#B9C3CC', y: 0.58 }));
-      return p;
-    },
-    function () {
-      var p = baseProject(T('قالب: اقتباس 1:1', 'Template: 1:1 quote'), 1080, 1080, '#101820');
-      p.clips.push(textClip(p.tracks[2].id, 0, 3.5, T('اقتباس قصير\nبخط كبير', 'A short quote\nin large type'), { fontSize: 82, anim: 'fade', bg: true, bgColor: '#000000', y: 0.5 }));
-      return p;
-    },
   ];
+
+  var TEMPLATES = BUILTIN;   // replaced by templates.json when it loads
+
+  function templateFromJson(t) {
+    var p = baseProject(t.name ? (t.name[T('ar', 'en') === 'ar' ? 'ar' : 'en'] || t.name.en || t.name.ar) : 'Template', t.size[0], t.size[1], t.bg || '#000000');
+    var textTrack = p.tracks[2].id;
+    (t.clips || []).forEach(function (c) {
+      var label = c.text ? (c.text[document.documentElement.lang === 'en' ? 'en' : 'ar'] || c.text.ar || c.text.en) : '';
+      p.clips.push(textClip(textTrack, c.start || 0, c.dur || 2, label, {
+        fontSize: c.fontSize || 64, anim: c.anim || 'fade', x: c.x == null ? 0.5 : c.x, y: c.y == null ? 0.5 : c.y,
+        color: c.color || '#FFFFFF', bg: !!c.bg, bgColor: c.bgColor || '#000000', align: c.align || 'center', bold: c.bold !== false,
+      }));
+    });
+    p.name = t.name ? (t.name[document.documentElement.lang === 'en' ? 'en' : 'ar'] || p.name) : p.name;
+    return p;
+  }
+
+  async function loadTemplates() {
+    try {
+      var res = await fetch('templates.json?v=' + (window.__BUILD || '1'), { cache: 'no-cache' });
+      if (!res.ok) return;
+      var data = await res.json();
+      if (!data || !Array.isArray(data.templates) || !data.templates.length) return;
+      TEMPLATES = data.templates.map(function (t) { return function () { return templateFromJson(t); }; });
+      var host = document.getElementById('hmTpls');
+      if (host) renderTemplates(host);
+    } catch (e) {}
+  }
 
   /* ---------- thumbnails ---------- */
   function coverDraw(ctx, src, w, h, sw, sh) {
@@ -396,6 +412,18 @@
 
     var tpls = document.createElement('div');
     tpls.className = 'hm-tpl';
+    tpls.id = 'hmTpls';
+    renderTemplates(tpls);
+
+    wrap.appendChild(top); wrap.appendChild(h1); wrap.appendChild(news);
+    wrap.appendChild(h2); wrap.appendChild(grid);
+    wrap.appendChild(h3); wrap.appendChild(tpls);
+    root.appendChild(wrap);
+    document.body.appendChild(root);
+  }
+
+  function renderTemplates(host) {
+    host.replaceChildren();
     TEMPLATES.forEach(function (fn, i) {
       var p = fn();
       var card = document.createElement('div');
@@ -410,18 +438,13 @@
       var nm = document.createElement('div');
       nm.className = 'hm-tplname';
       nm.textContent = p.name + ' · ';
-      var dims = document.createElement('bdi'); dims.dir = 'ltr';
+      var dims = document.createElement('bdi');
+      dims.dir = 'ltr';
       dims.textContent = p.settings.width + '×' + p.settings.height;
       nm.appendChild(dims);
       card.appendChild(view); card.appendChild(nm);
-      tpls.appendChild(card);
+      host.appendChild(card);
     });
-
-    wrap.appendChild(top); wrap.appendChild(h1); wrap.appendChild(news);
-    wrap.appendChild(h2); wrap.appendChild(grid);
-    wrap.appendChild(h3); wrap.appendChild(tpls);
-    root.appendChild(wrap);
-    document.body.appendChild(root);
   }
 
   function show() {
@@ -458,6 +481,7 @@
 
   function boot() {
     injectCss();
+    loadTemplates();
     addHomeButton();
     ready(function () { decide(); });
   }
