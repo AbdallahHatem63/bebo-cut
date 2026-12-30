@@ -15,7 +15,38 @@
   var MODEL_BYTES = 63221984;
   var CACHE = 'bebo-tts-v1';
 
-  var engine = null, busy = false, abort = null, progressCb = null;
+  var engine = null, busy = false, abort = null, progressCb = null, speed = 1;
+  var PH_CACHE = 'bebo-tts-ph-v1';
+
+  /* The phonemizer (18.7 MB) and the ORT runtime are fetched on first use; keep the
+     phonemizer in the Cache API so a second generation does not download it again. */
+  async function cachedBlobUrl(url, onProgress) {
+    var cache = null;
+    try { cache = await caches.open(PH_CACHE); } catch (e) { cache = null; }
+    if (cache) {
+      var hit = await cache.match(url);
+      if (hit) { onProgress && onProgress({ phase: 'engine', cached: true, loaded: 1, total: 1, url: url }); return URL.createObjectURL(await hit.blob()); }
+    }
+    var res = await fetch(url);
+    if (!res.ok) throw new Error('تعذّر تنزيل ' + url + ' (' + res.status + ')');
+    var total = Number(res.headers.get('content-length') || 0), loaded = 0, chunks = [], reader = res.body.getReader();
+    for (;;) {
+      var step = await reader.read();
+      if (step.done) break;
+      chunks.push(step.value);
+      loaded += step.value.length;
+      onProgress && onProgress({ phase: 'engine', cached: false, loaded: loaded, total: total, url: url });
+    }
+    var type = /\.wasm$/.test(url) ? 'application/wasm' : 'application/octet-stream';
+    var blob = new Blob(chunks, { type: type });
+    if (cache) { try { await cache.put(url, new Response(blob, { headers: { 'content-type': type } })); } catch (e) {} }
+    return URL.createObjectURL(blob);
+  }
+
+  var phonemizerProvider = {
+    destroy: function () {},
+    fetch: function (url) { return cachedBlobUrl(url, progressCb); }
+  };
 
   function toast(msg) {
     var t = $('toast');
@@ -59,6 +90,9 @@
       list: async function () { return [VOICE]; },
       fetch: async function () {
         var cfg = await (await fetch(MODEL_BASE + '.onnx.json')).json();
+        /* length_scale is the model's speaking rate: bigger is slower. */
+        cfg.inference = cfg.inference || {};
+        cfg.inference.length_scale = (cfg.inference.length_scale || 1) / (speed || 1);
         var url = await modelUrl(onProgress, signal);
         return [cfg, url];
       }
@@ -71,7 +105,7 @@
     var ort = await import(ORT + 'ort.min.mjs');
     engine = new mod.PiperWebEngine({
       onnxRuntime: new mod.OnnxWebRuntime({ ort: ort, basePath: ORT, numThreads: 1 }),
-      phonemizeRuntime: new mod.PhonemizeWebRuntime({ basePath: PIPER }),
+      phonemizeRuntime: new mod.PhonemizeWebRuntime({ basePath: PIPER, provider: phonemizerProvider }),
       voiceProvider: voiceProvider(onProgress, signal)
     });
     return engine;
@@ -102,6 +136,13 @@
         '<div class="export-options">' +
           '<label class="inline-field"><span>' + T('النص', 'Text') + '</span></label>' +
           '<textarea id="ttsText" style="width:100%;min-height:84px;background:var(--bg-deep);border:1px solid var(--line);color:var(--text);border-radius:var(--radius-sm);padding:9px;font:inherit;font-size:13px"></textarea>' +
+          '<label class="inline-field" style="margin-top:8px"><span>' + T('سرعة الكلام', 'Speaking rate') + '</span>' +
+            '<select id="ttsSpeed" style="background:var(--bg-deep);border:1px solid var(--line);color:var(--text);border-radius:var(--radius-sm);padding:6px 8px">' +
+              '<option value="0.85">' + T('أبطأ 0.85×', 'slower 0.85x') + '</option>' +
+              '<option value="1" selected>' + T('عادي 1×', 'normal 1x') + '</option>' +
+              '<option value="1.15">' + T('أسرع 1.15×', 'faster 1.15x') + '</option>' +
+              '<option value="1.3">' + T('أسرع 1.3×', 'faster 1.3x') + '</option>' +
+            '</select></label>' +
           '<div class="export-result" id="ttsStatus" style="margin-top:10px;font-size:12.5px;color:var(--muted)"></div>' +
           '<div class="progress-wrap hidden" id="ttsProgWrap"><div class="progress-bar"><div class="progress-fill" id="ttsProgFill" style="width:0%"></div></div>' +
             '<div class="progress-meta"><span id="ttsProgText">0%</span><span id="ttsEta"></span></div></div>' +
@@ -121,6 +162,15 @@
 
   function setProgress(p) {
     var wrap = $('ttsProgWrap'), fill = $('ttsProgFill'), text = $('ttsProgText'), eta = $('ttsEta');
+    if (p.phase === 'engine') {
+      wrap.classList.remove('hidden');
+      if (p.cached) { text.textContent = T('محرك النطق محفوظ', 'phonemizer cached'); fill.style.width = '100%'; eta.textContent = ''; return; }
+      var pctE = p.total ? Math.min(100, (p.loaded / p.total) * 100) : 0;
+      fill.style.width = pctE.toFixed(1) + '%';
+      text.textContent = T('بنزّل محرك النطق… ', 'downloading the phonemizer… ') + mb(p.loaded) + (p.total ? ' / ' + mb(p.total) : '');
+      eta.textContent = '';
+      return;
+    }
     if (p.phase === 'model') {
       wrap.classList.remove('hidden');
       var pct = p.total ? Math.min(100, (p.loaded / p.total) * 100) : 0;
@@ -140,6 +190,8 @@
     var text = ($('ttsText') && $('ttsText').value || '').trim();
     if (!text) { $('ttsStatus').textContent = T('اكتب النص الأول.', 'Type the text first.'); return; }
     if (!window.__bebo || !window.__bebo.importFiles) { $('ttsStatus').textContent = T('المحرر لسه بيحمّل.', 'The editor is still loading.'); return; }
+    var sp = parseFloat(($('ttsSpeed') && $('ttsSpeed').value) || '1');
+    speed = sp > 0 ? sp : 1;
     busy = true;
     $('ttsGo').disabled = true;
     $('ttsClose').disabled = true;
@@ -188,6 +240,21 @@
     txt.focus();
   }
 
+  /* The editor topbar sits under the home screen, so the voice button also needs an
+     entry inside the home screen header or it is invisible from the landing screen. */
+  function mountHome() {
+    var top = document.querySelector('#homeScreen .hm-top');
+    if (!top || top.querySelector('#btnVoiceHome')) return;
+    var b = document.createElement('button');
+    b.className = 'btn ghost';
+    b.id = 'btnVoiceHome';
+    b.type = 'button';
+    b.textContent = T('صوت من النص', 'Voice from text');
+    b.title = T('صوت عربي بيتولد في المتصفح', 'Arabic voice generated in the browser');
+    b.onclick = function () { open(); };
+    top.insertBefore(b, top.lastElementChild);
+  }
+
   function mount() {
     var anchor = $('btnAssistant') || $('btnStock') || $('btnRecord');
     if (!anchor || !anchor.parentNode) { setTimeout(mount, 500); return; }
@@ -200,6 +267,8 @@
     b.title = T('صوت عربي بيتولد في المتصفح — أول مرة بينزل ~79 ميجا', 'Arabic voice generated in the browser - ~79 MB the first time');
     b.onclick = open;
     anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    mountHome();
+    setInterval(mountHome, 1500);
   }
 
   window.BeboVoice = { open: open, speak: speak, voice: VOICE, modelBytes: MODEL_BYTES };
