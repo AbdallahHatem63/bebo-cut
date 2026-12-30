@@ -177,7 +177,17 @@
     } finally { busy = false; }
   }
 
+  function refreshAfterPreviewDrag() {
+    var cv = document.getElementById('preview');
+    if (!cv || cv.dataset.studioRefresh === '1') return;
+    cv.dataset.studioRefresh = '1';
+    var done = function () { setTimeout(function () { if (bebo() && bebo().refreshInspector) bebo().refreshInspector(); }, 60); };
+    cv.addEventListener('pointerup', done);
+    cv.addEventListener('pointercancel', done);
+  }
+
   function mount() {
+    refreshAfterPreviewDrag();
     var insp = document.getElementById('inspector');
     if (!insp) { setTimeout(mount, 400); return; }
     var mo = new MutationObserver(function () { setTimeout(ensure, 30); });
