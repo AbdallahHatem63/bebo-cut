@@ -3,13 +3,15 @@
    the shared compositor on an OffscreenCanvas, H.264/AAC (or VP9/Opus) encoding and muxing.
    Progress and the finished MP4 travel back to the page over postMessage. */
 /* the page appends ?v=<build> to the worker URL so a new build is never served from cache */
-import './render-core.js';
-import './export-core.js';
-import './mp4-demux.js';
-import { Muxer, ArrayBufferTarget } from './mp4-muxer.mjs';
-import { cutout } from './bgremove.js';
+const VQ = (() => { try { return new URL(self.location.href).search || ''; } catch (e) { return ''; } })();
+await import('./render-core.js' + VQ);
+await import('./export-core.js' + VQ);
+await import('./mp4-demux.js' + VQ);
+const BgMod = await import('./bgremove.js' + VQ);
+const { Muxer, ArrayBufferTarget } = await import('./mp4-muxer.mjs' + VQ);
 
 const RC = globalThis.BeboRender;
+const cutout = BgMod.cutout;
 const EX = globalThis.BeboExport;
 const DM = globalThis.BeboDemux;
 

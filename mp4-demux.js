@@ -25,19 +25,8 @@
   function find(kids, type) { for (var i = 0; i < kids.length; i++) if (kids[i].type === type) return kids[i]; return null; }
   function all(kids, type) { return kids.filter(function (k) { return k.type === type; }); }
 
-  function parseStbl(d, b) {
-    var kids = children(d, b.data, b.end);
-    var out = {};
-    var stsd = find(kids, 'stsd');
-    var stsz = find(kids, 'stsz');
-    var stts = find(kids, 'stts');
-    var stsc = find(kids, 'stsc');
-    var stco = find(kids, 'stco') || find(kids, 'co64');
-    var ctts = find(kids, 'ctts');
-    var stss = find(kids, 'stss');
-    if (!stsd || !stsz || !stts || !stsc || !stco) return null;
-
-    // --- sample description (first entry only) ---
+  function readStsd(d, stsd) {
+    if (!stsd) return null;
     var p = stsd.data + 8; // version/flags + entry_count
     var entrySize = u32(d, p);
     var format = ftype(d, p + 4);
@@ -55,15 +44,32 @@
           return ('0' + x.toString(16)).slice(-2);
         }).join('');
       } else if (format === 'hvc1' || format === 'hev1') {
-        codec = format; // refined by the worker from the description
+        codec = format;
       } else if (format === 'vp09') {
         codec = 'vp09.00.10.08';
       } else {
         codec = 'av01.0.04M.08';
       }
     } else {
-      return null; // audio or unknown: not needed for the video pipeline
+      return null;
     }
+    return { codec: codec, description: description, width: width, height: height };
+  }
+
+  function parseStbl(d, b) {
+    var kids = children(d, b.data, b.end);
+    var out = {};
+    var stsd = find(kids, 'stsd');
+    var stsz = find(kids, 'stsz');
+    var stts = find(kids, 'stts');
+    var stsc = find(kids, 'stsc');
+    var stco = find(kids, 'stco') || find(kids, 'co64');
+    var ctts = find(kids, 'ctts');
+    var stss = find(kids, 'stss');
+    if (!stsd || !stsz || !stts || !stsc || !stco) return null;
+    var desc = readStsd(d, stsd);
+    if (!desc) return null;
+    var width = desc.width, height = desc.height, description = desc.description, codec = desc.codec;
 
     // --- sizes ---
     var sampleSize = u32(d, stsz.data + 4), count = u32(d, stsz.data + 8);
@@ -120,13 +126,85 @@
       sizes: sizes, offsets: offsets, dts: dts, cts: cts, sync: sync };
   }
 
+  function parseFragments(d, top, moovKids, trackId) {
+    var mvex = find(moovKids, 'mvex');
+    var trex = mvex ? find(children(d, mvex.data, mvex.end), 'trex') : null;
+    var defDur = 0, defSize = 0, defFlags = 0;
+    if (trex) {
+      defDur = u32(d, trex.data + 12);
+      defSize = u32(d, trex.data + 16);
+      defFlags = u32(d, trex.data + 20);
+    }
+    var sizes = [], offsets = [], dtsArr = [], ctsArr = [], syncArr = [];
+    var moofs = all(top, 'moof');
+    for (var m = 0; m < moofs.length; m++) {
+      var moof = moofs[m];
+      var trafs = all(children(d, moof.data, moof.end), 'traf');
+      for (var ti = 0; ti < trafs.length; ti++) {
+        var traf = trafs[ti];
+        var tk = children(d, traf.data, traf.end);
+        var tfhd = find(tk, 'tfhd');
+        if (!tfhd) continue;
+        var tid = u32(d, tfhd.data + 4);
+        if (tid !== trackId) continue;
+        var tfFlags = (d[tfhd.data + 1] << 16) | (d[tfhd.data + 2] << 8) | d[tfhd.data + 3];
+        var q = tfhd.data + 8;
+        var base = moof.start, dur = defDur, size = defSize, flags = defFlags;
+        if (tfFlags & 0x000001) { base = u64(d, q); q += 8; }
+        if (tfFlags & 0x000002) { q += 4; }
+        if (tfFlags & 0x000008) { dur = u32(d, q); q += 4; }
+        if (tfFlags & 0x000010) { size = u32(d, q); q += 4; }
+        if (tfFlags & 0x000020) { flags = u32(d, q); q += 4; }
+        var tfdt = find(tk, 'tfdt');
+        var baseTime = 0;
+        if (tfdt) baseTime = d[tfdt.data] === 1 ? u64(d, tfdt.data + 4) : u32(d, tfdt.data + 4);
+        var trun = find(tk, 'trun');
+        if (!trun) continue;
+        var trFlags = (d[trun.data + 1] << 16) | (d[trun.data + 2] << 8) | d[trun.data + 3];
+        var ver = d[trun.data];
+        var n = u32(d, trun.data + 4);
+        var p2 = trun.data + 8;
+        var dataOff = 0;
+        if (trFlags & 0x000001) { dataOff = i32(d, p2); p2 += 4; }
+        var firstFlags = null;
+        if (trFlags & 0x000004) { firstFlags = u32(d, p2); p2 += 4; }
+        var off = base + dataOff;
+        var t = baseTime;
+        for (var i = 0; i < n; i++) {
+          var sDur = dur, sSize = size, sFlags = flags, cOff = 0;
+          if (trFlags & 0x000100) { sDur = u32(d, p2); p2 += 4; }
+          if (trFlags & 0x000200) { sSize = u32(d, p2); p2 += 4; }
+          if (trFlags & 0x000400) { sFlags = u32(d, p2); p2 += 4; }
+          if (trFlags & 0x000800) { cOff = ver === 1 ? i32(d, p2) : u32(d, p2); p2 += 4; }
+          if (i === 0 && firstFlags !== null) sFlags = firstFlags;
+          sizes.push(sSize);
+          offsets.push(off);
+          dtsArr.push(t);
+          ctsArr.push(t + cOff);
+          syncArr.push((sFlags & 0x00010000) ? 0 : 1);
+          off += sSize;
+          t += sDur;
+        }
+      }
+    }
+    if (!sizes.length) return null;
+    return {
+      count: sizes.length,
+      sizes: Uint32Array.from(sizes),
+      offsets: Float64Array.from(offsets),
+      dts: Float64Array.from(dtsArr),
+      cts: Float64Array.from(ctsArr),
+      sync: Uint8Array.from(syncArr),
+    };
+  }
+
   function parse(buffer) {
     var d = new Uint8Array(buffer);
     var top = children(d, 0, d.length);
     var moov = find(top, 'moov');
     if (!moov) return { error: 'no moov box (not a complete MP4)' };
     var moovKids = children(d, moov.data, moov.end);
-    if (find(moovKids, 'mvex')) return { error: 'fragmented MP4 is not supported' };
+    var fragmented = !!find(moovKids, 'mvex');
     var traks = all(moovKids, 'trak');
     for (var i = 0; i < traks.length; i++) {
       var t = traks[i];
@@ -142,8 +220,21 @@
       var timescale = d[mdhd.data] === 1 ? u32(d, mdhd.data + 20) : u32(d, mdhd.data + 12);
       var stbl = find(children(d, minf.data, minf.end), 'stbl');
       if (!stbl) continue;
-      var info = parseStbl(d, stbl);
-      if (!info) continue;
+      var tkhdV = d[tkhd.data];
+      var trackId = tkhdV === 1 ? u32(d, tkhd.data + 20) : u32(d, tkhd.data + 12);
+      var info;
+      if (fragmented) {
+        var stsdF = find(children(d, stbl.data, stbl.end), 'stsd');
+        var dsc = readStsd(d, stsdF);
+        if (!dsc) continue;
+        var frag = parseFragments(d, top, moovKids, trackId);
+        if (!frag) continue;
+        info = { codec: dsc.codec, description: dsc.description, width: dsc.width, height: dsc.height,
+          count: frag.count, sizes: frag.sizes, offsets: frag.offsets, dts: frag.dts, cts: frag.cts, sync: frag.sync };
+      } else {
+        info = parseStbl(d, stbl);
+        if (!info) continue;
+      }
       // rotation from the tkhd matrix
       var m0 = tkhd.data + 40;
       var a = i32(d, m0) / 65536, b = i32(d, m0 + 4) / 65536;
@@ -152,8 +243,9 @@
       info.rotation = (rot === 90 || rot === 180 || rot === 270) ? rot : 0;
       info.timescale = timescale || 90000;
       if (!info.width || !info.height) {
-        info.width = u32(d, tkhd.data + 76) / 65536;
-        info.height = u32(d, tkhd.data + 80) / 65536;
+        var wh = tkhdV === 1 ? 88 : 76;
+        info.width = u32(d, tkhd.data + wh) / 65536;
+        info.height = u32(d, tkhd.data + wh + 4) / 65536;
       }
       return info;
     }
