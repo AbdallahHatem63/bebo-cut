@@ -88,12 +88,38 @@
     try { console.error('[BeboCut] export stalled at', p); } catch (e) {}
   }
 
+  function clipEnd(c) {
+    if (typeof c.out === 'number' && typeof c.in === 'number') return c.start + (c.out - c.in) / (c.speed || 1);
+    return c.start + (c.dur || 0);
+  }
+
+  function bgEstimate() {
+    var p = window.__bebo && window.__bebo.project;
+    if (!p) return null;
+    var clips = (p.clips || []).filter(function (c) { return c.bgRemove && (c.type === 'video' || c.type === 'image'); });
+    if (!clips.length) return null;
+    var dur = 0;
+    clips.forEach(function (c) { dur += Math.max(0.1, clipEnd(c) - c.start); });
+    var fps = (p.settings && p.settings.fps) || 30;
+    var frames = Math.round(dur * fps);
+    // measured: ~1.1s per 720p frame for the matte; scales with pixel count
+    var h = (p.settings && p.settings.height) || 720;
+    var per = 1.1 * Math.pow(h / 720, 2) + 0.06;
+    var secs = Math.round(frames * per);
+    return { frames: frames, secs: secs, mins: Math.round(secs / 60 * 10) / 10 };
+  }
+
   function wireCodecNotice() {
     var open = $('btnExport');
     if (open) {
       open.addEventListener('click', function () {
         setTimeout(async function () {
           clearNotices();
+          var bg = bgEstimate();
+          if (bg && bg.frames > 0) {
+            notice(T('إزالة الخلفية شغالة على المشروع ده: ' + bg.frames + ' إطار، التقدير حوالي ' + (bg.mins >= 1 ? bg.mins + ' دقيقة' : bg.secs + ' ثانية') + ' على الجهاز ده. لو طويل، اقفل التصدير واقصر المدة أو شيل إزالة الخلفية.',
+                     'Background removal covers ' + bg.frames + ' frames; estimated about ' + (bg.mins >= 1 ? bg.mins + ' min' : bg.secs + ' s') + ' on this machine. If that is too long, shorten the clip or turn background removal off.'), 'warn');
+          }
           var ok = await detectAac();
           if (!ok) {
             notice(T('المتصفح ده مش بيدعم ترميز AAC، فالصوت بيتحفظ بصيغة Opus جوه ملف MP4. بيشتغل في المتصفحات وفي VLC، لكن بعض برامج المونتاج (زي Premiere) ممكن تفتح الفيديو من غير صوت.',
