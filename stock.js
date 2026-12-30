@@ -139,10 +139,11 @@
       if (!clip) continue;
       var asset = byId[clip.assetId];
       var old = node.querySelector('.beat-ticks');
+      if (!asset) { if (old) old.remove(); continue; }
       var dur = clip.dur || ((clip.out != null && clip.in != null ? (clip.out - clip.in) / (clip.speed || 1) : 0)) || asset.duration || asset.dur || 0;
       var beat = 60 / asset.bpm;
       var expected = Math.max(0, Math.floor(dur / beat));
-      if (!asset || !expected) { if (old) old.remove(); continue; }
+      if (!expected) { if (old) old.remove(); continue; }
       if (old && Number(old.dataset.n) === expected) continue;
       if (old) old.remove();
       var layer = document.createElement('div');
