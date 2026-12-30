@@ -183,6 +183,7 @@
       var ov = document.getElementById('projectsModal');
       if (ov) ov.remove();
       await s.setLastProject(proj.id);
+      sessionStorage.setItem('bebo.skipHome', '1');
       window.__bebo.openProjectId(proj.id);
     };
     inp.click();
