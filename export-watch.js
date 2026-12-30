@@ -8,14 +8,6 @@
   var stall = function () { return window.__beboStallMs || STALL_MS; };
   var state = { last: '', at: 0, armed: false, fired: false, timer: null };
 
-  async function detectAac() {
-    if (!window.AudioEncoder || !AudioEncoder.isConfigSupported) return false;
-    try {
-      var r = await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 });
-      return !!(r && r.supported);
-    } catch (e) { return false; }
-  }
-
   function notice(text, kind) {
     var box = $('exportResult');
     if (!box) return;
@@ -120,13 +112,9 @@
             notice(T('إزالة الخلفية شغالة على المشروع ده: ' + bg.frames + ' إطار، التقدير حوالي ' + (bg.mins >= 1 ? bg.mins + ' دقيقة' : bg.secs + ' ثانية') + ' على الجهاز ده. لو طويل، اقفل التصدير واقصر المدة أو شيل إزالة الخلفية.',
                      'Background removal covers ' + bg.frames + ' frames; estimated about ' + (bg.mins >= 1 ? bg.mins + ' min' : bg.secs + ' s') + ' on this machine. If that is too long, shorten the clip or turn background removal off.'), 'warn');
           }
-          var ok = await detectAac();
-          var mode = $('selAudioMode');
-          if (mode) mode.value = ok ? 'mp4' : 'split';
-          if (!ok) {
-            notice(T('التصدير الافتراضي بقى ملفين: الفيديو MP4 لوحده والصوت WAV لوحده — الصوت WAV بيفتح في أي برنامج مونتاج. لو محتاج ملف واحد ترفعه على السوشيال، اختار "ملف واحد للرفع على السوشيال".',
-                     'The default export is now two files: the MP4 video on its own and the WAV audio on its own. The WAV opens in any editor. If you need one file to post on social, choose "one file for social".'), 'warn');
-          }
+          /* One file stays the default on every browser: his Opus-in-MP4 export was
+             uploaded to TikTok and to Facebook and both kept the audio. The codec
+             limit is only mentioned after the export, next to the result. */
         }, 80);
       });
     }

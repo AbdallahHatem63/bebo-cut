@@ -189,6 +189,13 @@
     catch (e) { $('stockGrid').innerHTML = '<div style="color:var(--danger)">' + T('مش قادر أحمّل المكتبة: ', 'Could not load the library: ') + (e.message || e) + '</div>'; }
   }
 
+  /* open on a specific tab (video / image / music / sfx) */
+  async function openTab(k) {
+    if (TABS.indexOf(k) < 0) k = 'video';
+    tab = k;
+    return open();
+  }
+
   function mount() {
     var anchor = $('btnRecord') || $('btnProjects');
     if (!anchor || !anchor.parentNode) { setTimeout(mount, 500); return; }
@@ -200,7 +207,7 @@
     anchor.parentNode.insertBefore(b, anchor.nextSibling);
   }
 
-  window.BeboStock = { open: open, items: function () { return ITEMS; }, paintBeats: paintBeats };
+  window.BeboStock = { open: open, openTab: openTab, items: function () { return ITEMS; }, paintBeats: paintBeats };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
   setInterval(function () { try { paintBeats(); } catch (e) {} }, 1500);
