@@ -124,8 +124,8 @@
           var mode = $('selAudioMode');
           if (mode) mode.value = ok ? 'mp4' : 'split';
           if (!ok) {
-            notice(T('المتصفح ده مش بيرمّز AAC، فالتصدير الافتراضي بقى ملفين: MP4 للفيديو من غير صوت + WAV للصوت — الصوت WAV بيفتح في أي برنامج مونتاج. لو عايز ملف واحد فيه الصوت، اختار "داخل الملف" وهيفتح في المتصفح بس.',
-                     'This browser cannot encode AAC, so the default is two files: an MP4 with the video only and a WAV with the audio. The WAV opens in any editor. If you want one file with sound, choose "inside the file" - it plays in browsers only.'), 'warn');
+            notice(T('التصدير الافتراضي بقى ملفين: الفيديو MP4 لوحده والصوت WAV لوحده — الصوت WAV بيفتح في أي برنامج مونتاج. لو محتاج ملف واحد ترفعه على السوشيال، اختار "ملف واحد للرفع على السوشيال".',
+                     'The default export is now two files: the MP4 video on its own and the WAV audio on its own. The WAV opens in any editor. If you need one file to post on social, choose "one file for social".'), 'warn');
           }
         }, 80);
       });
