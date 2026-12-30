@@ -317,7 +317,7 @@
     st.id = 'asstCss';
     st.textContent = [
       '#asstPanel{position:fixed;inset-inline-end:14px;bottom:14px;width:360px;max-width:94vw;height:min(66vh,560px);display:flex;flex-direction:column;',
-      '  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);z-index:75;overflow:hidden}',
+      '  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);z-index:1100;overflow:hidden}',
       '#asstPanel .asst-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}',
       '#asstPanel .asst-head b{font-size:14px}',
       '#asstPanel .asst-sub{font-size:11px;color:var(--muted)}',
