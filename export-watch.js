@@ -121,9 +121,11 @@
                      'Background removal covers ' + bg.frames + ' frames; estimated about ' + (bg.mins >= 1 ? bg.mins + ' min' : bg.secs + ' s') + ' on this machine. If that is too long, shorten the clip or turn background removal off.'), 'warn');
           }
           var ok = await detectAac();
+          var mode = $('selAudioMode');
+          if (mode) mode.value = ok ? 'mp4' : 'split';
           if (!ok) {
-            notice(T('المتصفح ده مش بيدعم ترميز AAC، فالصوت بيتحفظ بصيغة Opus جوه ملف MP4. بيشتغل في المتصفحات وفي VLC، لكن بعض برامج المونتاج (زي Premiere) ممكن تفتح الفيديو من غير صوت.',
-                     'This browser cannot encode AAC, so the audio is stored as Opus inside the MP4. It plays in browsers and VLC, but some editors (Premiere, for example) may open the video without sound.'), 'warn');
+            notice(T('المتصفح ده مش بيرمّز AAC، فالتصدير الافتراضي بقى ملفين: MP4 للفيديو من غير صوت + WAV للصوت — الصوت WAV بيفتح في أي برنامج مونتاج. لو عايز ملف واحد فيه الصوت، اختار "داخل الملف" وهيفتح في المتصفح بس.',
+                     'This browser cannot encode AAC, so the default is two files: an MP4 with the video only and a WAV with the audio. The WAV opens in any editor. If you want one file with sound, choose "inside the file" - it plays in browsers only.'), 'warn');
           }
         }, 80);
       });

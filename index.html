@@ -526,6 +526,13 @@ html[data-theme="light"] .toast{box-shadow:0 10px 30px rgba(15,23,32,.14)}
             <option value="low" data-i18n="qualityLow">أقل حجمًا</option>
           </select>
         </label>
+        <label class="inline-field">
+          <span>الصوت</span>
+          <select id="selAudioMode">
+            <option value="mp4">داخل الملف — Opus (يفتح في المتصفح فقط)</option>
+            <option value="split">ملفين: MP4 بدون صوت + WAV (للمونتاج)</option>
+          </select>
+        </label>
         <div class="audio-polish" id="audioPolish">
           <label class="chk"><input type="checkbox" id="chkDenoise" checked><span>إزالة الضوضاء</span></label>
           <label class="chk"><input type="checkbox" id="chkLufs" checked><span>تطبيع الصوت على <bdi dir="ltr">-14 LUFS</bdi></span></label>
@@ -613,9 +620,9 @@ html[data-theme="light"] .toast{box-shadow:0 10px 30px rgba(15,23,32,.14)}
   </div>
 
 </div>
-<script>window.__BUILD="2026-12-30-28";</script>
-<script src="render-core.js?v=2026-12-30-28"></script>
-<script src="export-core.js?v=2026-12-30-28"></script>
+<script>window.__BUILD="2026-12-30-29";</script>
+<script src="render-core.js?v=2026-12-30-29"></script>
+<script src="export-core.js?v=2026-12-30-29"></script>
 <script>var Cn=BeboExport.Cn,$t=BeboExport.$t,qs=BeboExport.qs,Xs=BeboExport.Xs,Ks=BeboExport.Ks,Ys=BeboExport.Ys,hi=BeboExport.hi,Gs=BeboExport.Gs,Zs=BeboExport.Zs;
 var Ge=BeboRender.Ge,Le=BeboRender.Le,Jt=BeboRender.Jt,Mi=BeboRender.Mi,Ti=BeboRender.Ti,ie=BeboRender.ie,Pi=BeboRender.Pi,Ii=BeboRender.Ii,ji=BeboRender.ji,Ai=BeboRender.Ai,Gt=BeboRender.Gt,kt=BeboRender.kt,W=BeboRender.W,R=BeboRender.R,Zt=BeboRender.Zt,Ye=BeboRender.Ye,Ei=BeboRender.Ei;
 
@@ -708,11 +715,13 @@ document.body.append(ov);
     });
     let i=`${(h.project.name||"bebo-cut").replace(/[^\w\u0600-\u06FF-]+/g,"-")}-${new Date().toISOString().slice(0,10)}.mp4`;
     En(res.blob,i),h.lastExport={blob:res.blob,filename:i},window.__lastExportResult=res;
+    let splitMode=(function(){let el=f("selAudioMode");return !!(el&&el.value==="split")})();
+    if(splitMode&&window.BeboAudioExport&&window.BeboAudioExport.wav){setTimeout(()=>{try{window.BeboAudioExport.wav(null)}catch(e){}},700)}
     f("progressFill").style.width="100%",f("progressText").textContent=`100% \xB7 ${k("exportDone")}`;
     let s=f("exportResult");
     s.classList.remove("hidden"),
     s.innerHTML=`<div><b>${res.width}\xD7${res.height}</b> \xB7 ${res.frames} ${$()==="ar"?"إطار":"frames"} \xB7 ${(res.bytes/1048576).toFixed(1)} MB \xB7 ${res.elapsed.toFixed(1)}s</div>
-      <div>${$()==="ar"?"الفيديو":"Video"}: ${res.videoCodec} \xB7 ${res.hasAudio?($()==="ar"?"الصوت":"Audio")+": "+acName(res.audioCodec):($()==="ar"?"بدون صوت":"no audio")}</div>
+      <div>${$()==="ar"?"الفيديو":"Video"}: ${res.videoCodec} \xB7 ${res.hasAudio?($()==="ar"?"الصوت":"Audio")+": "+acName(res.audioCodec):($()==="ar"?"بدون صوت في الملف — الصوت بيتنزّل WAV منفصل":"no audio in the file - the WAV downloads separately")}</div>
       ${res.hasAudio&&!/^mp4a/.test(res.audioCodec||"")?`<div style="color:var(--warn,#e0a030);font-size:12px">${$()==="ar"?"هذا المتصفح لا يرمّز AAC — الصوت Opus ولن يفتح في Premiere أو مشغل ويندوز. نزّل WAV للمونتاج.":"This browser cannot encode AAC — audio is Opus and will not play in Premiere or Windows Media Player. Download the WAV for editing."}</div>`:""}
       <div><a href="#" id="dlAgain">${k("downloadAgain")}</a></div>`;
     let a=f("dlAgain");
@@ -750,7 +759,8 @@ var BeboExportWorker={async run(o){
     }
   }catch(e){}
   let duration=ee(project),
-    wantsAudio=project.clips.some(c=>{
+    splitAudio=(function(){let el=document.getElementById("selAudioMode");return !!(el&&el.value==="split")})(),
+    wantsAudio=!splitAudio&&project.clips.some(c=>{
       if(c.type!=="video"&&c.type!=="audio")return!1;
       let tr=project.tracks.find(t=>t.id===c.trackId);
       return tr&&!tr.muted&&!c.muted&&(c.volume==null||c.volume>.001);
@@ -795,18 +805,18 @@ var BeboExportWorker={async run(o){
 wr();vr();kr();rr();window.__bebo={store:Ce,cutCaptionWord:(pr2,id,wi2)=>jn(h.project,id,wi2,Ue),refreshInspector:()=>{try{he()}catch(e){}},openProjectId:async function(id){try{await Wt()}catch{}window.__switchingProject=!0,await Ce.setLastProject(id),location.reload()},get project(){return h.project},get selection(){return h.selection},pool:ne,player:()=>_,timeline:()=>O,addTextClip:zn,addStickerClip:ki,addClipFromAsset:De,importFiles:Nt,commit:N,select:xe,splitAtPlayhead:Vt,deleteClip:Ht,mergeWithNext:bi,undo:_n,redo:Ut,cutRange:Ue,cutRanges:mi,detectSilence:e=>An(ne,On().assetId,e),exportProject:e=>Tn({project:h.project,pool:ne,quality:e}),buildCaptionClips:Pn,wordsFromResult:In,removeFillers:Dn,canExport:$t,exportSupport:Cn};
 
 </script>
-<script src="audio-polish.js?v=2026-12-30-28"></script>
-<script src="reframe.js?v=2026-12-30-28"></script>
-  <script src="projects.js?v=2026-12-30-28"></script>
-  <script src="export-extras.js?v=2026-12-30-28"></script>
-  <script src="themes.js?v=2026-12-30-28"></script>
-  <script src="mobile.js?v=2026-12-30-28"></script>
-  <script src="audio-export.js?v=2026-12-30-28"></script>
-<script src="recording.js?v=2026-12-30-28"></script>
-<script src="stock.js?v=2026-12-30-28"></script>
-  <script src="export-watch.js?v=2026-12-30-28"></script>
-  <script src="studio.js?v=2026-12-30-28"></script>
-  <script src="home.js?v=2026-12-30-28"></script>
+<script src="audio-polish.js?v=2026-12-30-29"></script>
+<script src="reframe.js?v=2026-12-30-29"></script>
+  <script src="projects.js?v=2026-12-30-29"></script>
+  <script src="export-extras.js?v=2026-12-30-29"></script>
+  <script src="themes.js?v=2026-12-30-29"></script>
+  <script src="mobile.js?v=2026-12-30-29"></script>
+  <script src="audio-export.js?v=2026-12-30-29"></script>
+<script src="recording.js?v=2026-12-30-29"></script>
+<script src="stock.js?v=2026-12-30-29"></script>
+  <script src="export-watch.js?v=2026-12-30-29"></script>
+  <script src="studio.js?v=2026-12-30-29"></script>
+  <script src="home.js?v=2026-12-30-29"></script>
 <script>
 
 (function(){
@@ -857,6 +867,6 @@ wr();vr();kr();rr();window.__bebo={store:Ce,cutCaptionWord:(pr2,id,wi2)=>jn(h.pr
 })();
 
 </script>
-<script src="transcript.js?v=2026-12-30-28"></script>
+<script src="transcript.js?v=2026-12-30-29"></script>
 </body>
 </html>
