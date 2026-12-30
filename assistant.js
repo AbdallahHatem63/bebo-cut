@@ -421,6 +421,22 @@
     if (i) setTimeout(function () { i.focus(); }, 30);
   }
 
+  /* The editor topbar sits under the home screen (z-index 900), so the assistant also needs
+     an entry point inside the home screen itself - otherwise the button is visible and dead. */
+  function mountHome() {
+    var top = document.querySelector('#homeScreen .hm-top');
+    if (!top) return;
+    if (top.querySelector('#btnAssistantHome')) return;
+    var b = document.createElement('button');
+    b.className = 'btn ghost';
+    b.id = 'btnAssistantHome';
+    b.type = 'button';
+    b.textContent = T('مساعد', 'Assistant');
+    b.title = T('مساعد بيكو كت — أوامر بالعربي والإنجليزي', 'Bebo Cut assistant - Arabic and English commands');
+    b.onclick = function () { open(); };
+    top.insertBefore(b, top.lastElementChild);
+  }
+
   function mount() {
     var anchor = $('btnStock') || $('btnRecord') || $('btnProjects') || $('btnExport');
     if (!anchor || !anchor.parentNode) { setTimeout(mount, 500); return; }
@@ -436,6 +452,8 @@
       open();
     };
     anchor.parentNode.insertBefore(b, anchor.nextSibling);
+    mountHome();
+    setInterval(mountHome, 1500);
   }
 
   window.BeboAssistant = {
