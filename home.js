@@ -78,7 +78,7 @@
       '.hm-tplview{aspect-ratio:16/9;display:grid;place-items:center;font-weight:700;padding:10px;text-align:center;line-height:1.5}',
       '.hm-logo i{color:var(--ink)}',
       '.hm-tplname{padding:8px 11px;font-size:12px;border-top:1px solid var(--line)}',
-      '@media (max-width:640px){.hm-wrap{padding:14px 12px 50px}.hm-grid,.hm-tpl{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}}',
+      '@media (max-width:640px){.hm-wrap{padding:14px 12px 50px}.hm-grid,.hm-tpl{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hm-acts button{min-height:34px;padding:7px 10px;font-size:12px}}',
     ].join('\n');
     document.head.appendChild(css);
   }
