@@ -10,7 +10,8 @@
   var PIPER = 'https://unpkg.com/piper-tts-web@1.1.2/dist/piper/';
   var ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
   var VOICE = 'ar_JO-kareem-medium';
-  var MODEL = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium';
+  var MODEL_BASE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium';
+  var MODEL = MODEL_BASE + '.onnx';
   var MODEL_BYTES = 63221984;
   var CACHE = 'bebo-tts-v1';
 
@@ -34,7 +35,10 @@
       if (hit) { onProgress({ phase: 'model', loaded: MODEL_BYTES, total: MODEL_BYTES, cached: true }); return URL.createObjectURL(await hit.blob()); }
     }
     var res = await fetch(MODEL, { signal: signal });
-    if (!res.ok) throw new Error('تعذّر تنزيل الموديل (' + res.status + ')');
+    if (!res.ok) {
+      res = await fetch(MODEL, { signal: signal, cache: 'reload' });
+    }
+    if (!res.ok) throw new Error('تعذّر تنزيل الموديل (' + res.status + ' من ' + MODEL + ')');
     var total = Number(res.headers.get('content-length') || MODEL_BYTES);
     var reader = res.body.getReader(), chunks = [], loaded = 0;
     for (;;) {
@@ -54,7 +58,7 @@
       destroy: function () {},
       list: async function () { return [VOICE]; },
       fetch: async function () {
-        var cfg = await (await fetch(MODEL + '.onnx.json')).json();
+        var cfg = await (await fetch(MODEL_BASE + '.onnx.json')).json();
         var url = await modelUrl(onProgress, signal);
         return [cfg, url];
       }
