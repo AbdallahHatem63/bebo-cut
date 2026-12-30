@@ -113,8 +113,8 @@
     function () {
       var p = baseProject(T('قالب: إنترو 9:16', 'Template: 9:16 intro'), 1080, 1920, '#0B0F12');
       p.tracks[1].name = 'overlay';
-      p.clips.push(textClip(p.tracks[2].id, 0, 2.2, T('اسمك هنا', 'Your name'), { fontSize: 120, anim: 'pop', y: 0.42 }));
-      p.clips.push(textClip(p.tracks[2].id, 0.5, 2.6, T('جاهز للتصوير', 'Ready to shoot'), { fontSize: 46, anim: 'fade', color: '#3ECF8E', y: 0.55 }));
+      p.clips.push(textClip(p.tracks[2].id, 0, 2.4, T('اسمك هنا', 'Your name'), { fontSize: 92, anim: 'pop', y: 0.42 }));
+      p.clips.push(textClip(p.tracks[2].id, 2.4, 2.2, T('جاهز للتصوير', 'Ready to shoot'), { fontSize: 46, anim: 'fade', color: '#3ECF8E', y: 0.52 }));
       return p;
     },
     function () {
@@ -340,6 +340,7 @@
     if (window.BeboTheme && window.BeboTheme.makeButton) {
       theme = window.BeboTheme.makeButton();
       theme.setAttribute('data-theme-btn', '1');
+      theme.textContent = window.BeboTheme.current() === 'light' ? T('غامق', 'Dark') : T('فاتح', 'Light');
     }
     top.appendChild(logo); top.appendChild(grow);
     if (theme) top.appendChild(theme);
