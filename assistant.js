@@ -117,6 +117,10 @@
       return { id: 'library', tab: tab };
     }
 
+    if (/(فلتر|فلاتر|filter|سينما|دافي|بارد|ابيض واسود|حيوي|cinematic|warm|cool|mono|vivid)/.test(n)) return { id: 'filter' };
+
+    if (/(جوده|quality)/.test(n)) return { id: 'quality' };
+
     if (/(صدر|تصدير|export)/.test(n)) return { id: 'export' };
 
     if (/(امسح|احذف|شيل|delete|remove|مسح)/.test(n)) return { id: 'delete', last: /(اخر|الاخير|last)/.test(n) };
@@ -270,6 +274,37 @@
       return T('فتحت مكتبة العناصر على قسم ' + names[it.tab] + '.', 'Opened the library on ' + names[it.tab] + '.');
     },
 
+    filter: function (b, it, raw) {
+      var n = norm(raw);
+      var key = /(ابيض واسود|ابيض\s*و\s*اسود|mono|grayscale|b\s*&\s*w)/.test(n) ? 'mono'
+        : /(سينما|cinematic)/.test(n) ? 'cinematic'
+        : /(دافي|دافئ|warm)/.test(n) ? 'warm'
+        : /(بارد|cool)/.test(n) ? 'cool'
+        : /(حيوي|vivid)/.test(n) ? 'vivid'
+        : /(بدون فلتر|شيل الفلتر|من غير فلتر|none|remove filter)/.test(n) ? 'none'
+        : null;
+      if (!key) return T('حدد الفلتر: «فلتر سينمائي» أو «دافئ» أو «بارد» أو «أبيض وأسود» أو «حيوي» أو «شيل الفلتر».',
+                         'Name the filter: "cinematic", "warm", "cool", "mono", "vivid" or "remove filter".');
+      var r = b.setFilter(key);
+      if (!r || !r.count) return T('مفيش مقطع فيديو أو صورة أطبق عليه الفلتر.', 'There is no video or image clip to filter.');
+      var names = { none: T('بدون فلتر', 'no filter'), cinematic: T('سينمائي', 'cinematic'), warm: T('دافئ', 'warm'), cool: T('بارد', 'cool'), mono: T('أبيض وأسود', 'black and white'), vivid: T('حيوي', 'vivid') };
+      var where = r.selected ? T('المقطع المحدد', 'the selected clip') : T(r.count + ' مقطع', r.count + ' clips');
+      return T('طبّقت فلتر ' + names[key] + ' على ' + where + '.', 'Applied ' + names[key] + ' on ' + where + '.');
+    },
+
+    quality: function (b, it, raw) {
+      var n = norm(raw);
+      var q = /(عاليه|عالي|high)/.test(n) ? 'high' : /(متوسطه|متوسط|medium)/.test(n) ? 'medium' : /(اقل حجما|صغيره|واطيه|low)/.test(n) ? 'low' : null;
+      if (!q) return T('حدد الجودة: «صدّر بجودة عالية» أو «متوسطة» أو «أقل حجمًا».', 'Name the quality: "export in high", "medium" or "low".');
+      var p = b.project();
+      if (!p || !p.clips.length) return T('مفيش حاجة أصدّرها — استورد فيديو الأول.', 'There is nothing to export - import a video first.');
+      var got = b.setQuality(q);
+      if (!got) return T('مش لاقي خيار الجودة ده في نافذة التصدير.', 'I could not find that quality option in the export dialog.');
+      b.openExport();
+      var names = { high: T('عالية', 'high'), medium: T('متوسطة', 'medium'), low: T('أقل حجمًا', 'low') };
+      return T('فتحت التصدير بجودة ' + names[q] + ' (الافتراضي: ملف واحد للرفع على السوشيال).', 'Opened export at ' + names[q] + ' quality (default: one file for social).');
+    },
+
     export: function (b) {
       var p = b.project();
       if (!p || !p.clips.length) return T('مفيش حاجة أصدّرها — استورد فيديو الأول.', 'There is nothing to export - import a video first.');
@@ -302,7 +337,7 @@
     var fn = RUN[it.id];
     if (!fn) return T('مش فاهم الطلب.', 'I did not understand that.');
     try {
-      return await fn(b, it);
+      return await fn(b, it, raw);
     } catch (e) {
       return T('فشل التنفيذ: ', 'That failed: ') + (e && e.message ? e.message : String(e));
     }

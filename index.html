@@ -892,6 +892,18 @@ window.BeboAPI=(function(){
       if(t.clips.length){N("assistant-volume");he()}
       return{count:t.clips.length,selected:t.selected};
     },
+    setFilter:function(f){
+      var sel=h.selection?byId(h.selection):null;
+      var list=(sel&&(sel.type==="video"||sel.type==="image"||sel.type==="sticker"))?[sel]:h.project.clips.filter(function(c){return c.type==="video"||c.type==="image"});
+      list.forEach(function(c){c.filter=f});
+      if(list.length){N("assistant-filter");he()}
+      return{count:list.length,selected:!!(sel&&list.length===1&&list[0]===sel)};
+    },
+    setQuality:function(q){
+      var el=f("selQuality");if(!el)return null;
+      for(var i=0;i<el.options.length;i++){if(el.options[i].value===q){el.value=q;return el.value}}
+      return null;
+    },
     setMuted:function(on){
       var t=targets();
       t.clips.forEach(function(c){c.muted=!!on});
