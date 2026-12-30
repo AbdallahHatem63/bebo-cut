@@ -1,0 +1,324 @@
+{
+ "version": 1,
+ "author": "Bebo Cut",
+ "licence": "CC0-1.0",
+ "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "note": "Every item here was generated for Bebo Cut and released under CC0. No external provider, no API key.",
+ "items": [
+  {
+   "id": "bg-gradient-teal",
+   "kind": "video",
+   "title": {
+    "ar": "خلفية متدرجة — أخضر مزرق",
+    "en": "Teal gradient loop"
+   },
+   "url": "stock/bg-gradient-teal.mp4",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "background"
+   ],
+   "dur": 8,
+   "poster": "stock/bg-gradient-teal.jpg",
+   "bytes": 87972
+  },
+  {
+   "id": "bg-gradient-warm",
+   "kind": "video",
+   "title": {
+    "ar": "خلفية متدرجة — دافئة",
+    "en": "Warm gradient loop"
+   },
+   "url": "stock/bg-gradient-warm.mp4",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "background"
+   ],
+   "dur": 8,
+   "poster": "stock/bg-gradient-warm.jpg",
+   "bytes": 30619
+  },
+  {
+   "id": "bg-bokeh",
+   "kind": "video",
+   "title": {
+    "ar": "بوكيه ناعم",
+    "en": "Soft bokeh loop"
+   },
+   "url": "stock/bg-bokeh.mp4",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "background"
+   ],
+   "dur": 8,
+   "poster": "stock/bg-bokeh.jpg",
+   "bytes": 93475
+  },
+  {
+   "id": "bg-particles",
+   "kind": "video",
+   "title": {
+    "ar": "جزيئات متحركة",
+    "en": "Particle field loop"
+   },
+   "url": "stock/bg-particles.mp4",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "تكنولوجيا",
+    "background"
+   ],
+   "dur": 8,
+   "poster": "stock/bg-particles.jpg",
+   "bytes": 1156476
+  },
+  {
+   "id": "bg-grain",
+   "kind": "video",
+   "title": {
+    "ar": "حبيبات فيلم",
+    "en": "Film grain loop"
+   },
+   "url": "stock/bg-grain.mp4",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "نسيج",
+    "texture"
+   ],
+   "dur": 8,
+   "poster": "stock/bg-grain.jpg",
+   "bytes": 17371
+  },
+  {
+   "id": "img-gradient-warm",
+   "kind": "image",
+   "title": {
+    "ar": "تدرّج دافئ",
+    "en": "Warm gradient"
+   },
+   "url": "stock/img-gradient-warm.jpg",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "background"
+   ],
+   "bytes": 30635
+  },
+  {
+   "id": "img-gradient-cool",
+   "kind": "image",
+   "title": {
+    "ar": "تدرّج بارد",
+    "en": "Cool gradient"
+   },
+   "url": "stock/img-gradient-cool.jpg",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "خلفية",
+    "background"
+   ],
+   "bytes": 32777
+  },
+  {
+   "id": "img-dots",
+   "kind": "image",
+   "title": {
+    "ar": "شبكة نقاط",
+    "en": "Dot grid"
+   },
+   "url": "stock/img-dots.jpg",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "نمط",
+    "pattern"
+   ],
+   "bytes": 156107
+  },
+  {
+   "id": "img-paper",
+   "kind": "image",
+   "title": {
+    "ar": "ورق",
+    "en": "Paper texture"
+   },
+   "url": "stock/img-paper.jpg",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "نسيج",
+    "texture"
+   ],
+   "bytes": 487983
+  },
+  {
+   "id": "music-120-house",
+   "kind": "music",
+   "title": {
+    "ar": "نبض 120 — هاوس",
+    "en": "120 BPM house"
+   },
+   "url": "stock/music-120-house.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "موسيقى",
+    "music",
+    "beat"
+   ],
+   "dur": 16,
+   "bpm": 120,
+   "bytes": 228461
+  },
+  {
+   "id": "music-90-chill",
+   "kind": "music",
+   "title": {
+    "ar": "نبض 90 — هادي",
+    "en": "90 BPM chill"
+   },
+   "url": "stock/music-90-chill.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "موسيقى",
+    "music",
+    "beat"
+   ],
+   "dur": 16,
+   "bpm": 90,
+   "bytes": 212371
+  },
+  {
+   "id": "music-140-drive",
+   "kind": "music",
+   "title": {
+    "ar": "نبض 140 — حماسي",
+    "en": "140 BPM drive"
+   },
+   "url": "stock/music-140-drive.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "موسيقى",
+    "music",
+    "beat"
+   ],
+   "dur": 16,
+   "bpm": 140,
+   "bytes": 239271
+  },
+  {
+   "id": "sfx-whoosh",
+   "kind": "sfx",
+   "title": {
+    "ar": "ووش",
+    "en": "Whoosh"
+   },
+   "url": "stock/sfx-whoosh.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "مؤثر",
+    "sfx"
+   ],
+   "dur": 0.9,
+   "bytes": 10394
+  },
+  {
+   "id": "sfx-pop",
+   "kind": "sfx",
+   "title": {
+    "ar": "بوب",
+    "en": "Pop"
+   },
+   "url": "stock/sfx-pop.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "مؤثر",
+    "sfx"
+   ],
+   "dur": 0.25,
+   "bytes": 4300
+  },
+  {
+   "id": "sfx-click",
+   "kind": "sfx",
+   "title": {
+    "ar": "كليك",
+    "en": "Click"
+   },
+   "url": "stock/sfx-click.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "مؤثر",
+    "sfx"
+   ],
+   "dur": 0.05,
+   "bytes": 1826
+  },
+  {
+   "id": "sfx-riser",
+   "kind": "sfx",
+   "title": {
+    "ar": "رايزر",
+    "en": "Riser"
+   },
+   "url": "stock/sfx-riser.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "مؤثر",
+    "sfx"
+   ],
+   "dur": 1.6,
+   "bytes": 20969
+  },
+  {
+   "id": "sfx-ding",
+   "kind": "sfx",
+   "title": {
+    "ar": "دينج",
+    "en": "Ding"
+   },
+   "url": "stock/sfx-ding.m4a",
+   "author": "Bebo Cut",
+   "licence": "CC0-1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "tags": [
+    "مؤثر",
+    "sfx"
+   ],
+   "dur": 1.2,
+   "bytes": 15906
+  }
+ ]
+}
