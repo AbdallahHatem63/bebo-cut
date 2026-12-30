@@ -110,6 +110,8 @@
 
     if (/(سرع|speed|بطي|بطء|slow)/.test(n)) return { id: 'speed', value: number(n) };
 
+    if (/(صوت النص|صوت من النص|صوت للفيديو|صوّت|voiceover|voice over|voice from text|tts)/.test(n)) return { id: 'voice' };
+
     if (/(صوت|volume)/.test(n)) return { id: 'volume', value: number(n) };
 
     if (/(مكتبه|ستوك|library|stock)/.test(n) || /(افتح|open)/.test(n) && /(موسيقي|music|مؤثرات|sfx|صور|فيديو|video)/.test(n)) {
@@ -303,6 +305,12 @@
       b.openExport();
       var names = { high: T('عالية', 'high'), medium: T('متوسطة', 'medium'), low: T('أقل حجمًا', 'low') };
       return T('فتحت التصدير بجودة ' + names[q] + ' (الافتراضي: ملف واحد للرفع على السوشيال).', 'Opened export at ' + names[q] + ' quality (default: one file for social).');
+    },
+
+    voice: function () {
+      if (!window.BeboVoice || !window.BeboVoice.open) return T('ميزة الصوت لسه مش محمّلة — استنى ثانية وجرب تاني.', 'The voice feature is not loaded yet - try again in a second.');
+      window.BeboVoice.open();
+      return T('فتحت «صوت من النص» — اكتب النص، اختار السرعة، واضغط «ولّد الصوت». أول مرة بينزل موديل الصوت (~79 ميجا)، وبعد كده بيبقى محفوظ.', 'Opened "Voice from text" - type the text, pick a rate, then press Generate. The first time downloads the voice model (~79 MB), after that it is kept.');
     },
 
     export: function (b) {
