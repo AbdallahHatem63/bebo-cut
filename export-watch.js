@@ -102,9 +102,9 @@
     clips.forEach(function (c) { dur += Math.max(0.1, clipEnd(c) - c.start); });
     var fps = (p.settings && p.settings.fps) || 30;
     var frames = Math.round(dur * fps);
-    // measured: ~1.1s per 720p frame for the matte; scales with pixel count
+    // measured: ~0.55s per 720p frame for the matte (every 2nd frame + reuse); scales with pixel count
     var h = (p.settings && p.settings.height) || 720;
-    var per = 1.1 * Math.pow(h / 720, 2) + 0.06;
+    var per = 0.55 * Math.pow(h / 720, 2) + 0.06;
     var secs = Math.round(frames * per);
     return { frames: frames, secs: secs, mins: Math.round(secs / 60 * 10) / 10 };
   }

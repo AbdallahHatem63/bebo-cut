@@ -415,6 +415,7 @@ async function run(msg) {
 
 /* background removal: one composed canvas per clip, reused every frame */
 const cutBuffers = new Map();
+const MATTE_STEP = 2;   // model every Nth frame, reuse the mask between (about 2x faster)
 async function cutoutFor(assetId, drawable) {
   try {
     const w = drawable.displayWidth || drawable.width;
@@ -428,7 +429,11 @@ async function cutoutFor(assetId, drawable) {
     const sctx = b.src.getContext('2d');
     sctx.clearRect(0, 0, w, h);
     sctx.drawImage(drawable, 0, 0, w, h);
-    await cutout(b.src, b.out);
+    b.tick = (b.tick || 0) + 1;
+    if (!b.last || b.tick - b.last >= MATTE_STEP) {
+      await cutout(b.src, b.out);
+      b.last = b.tick;
+    }
     return b.out;
   } catch (e) {
     bgError = e;
