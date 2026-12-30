@@ -165,11 +165,15 @@
     else if (c && (c.type === 'video' || c.type === 'image')) wanted = 'zoom';
     var existing = insp.querySelector('[data-studio]');
     if (!wanted) { if (existing) existing.remove(); return; }
-    if (existing && existing.dataset.studio === wanted) return;
+    var sig = wanted + '|' + c.id + '|' + [c.fontFamily, c.color, c.strokeColor, c.bgColor, c.lineHeight, c.letterSpacing,
+      c.shadowSize, c.shadowColor, c.bg, c.stroke].join(',');
+    if (existing && existing.dataset.sig === sig) return;
     if (existing) existing.remove();
     busy = true;
     try {
-      insp.appendChild(wanted === 'text' ? textSection(c) : zoomSection(c));
+      var node = wanted === 'text' ? textSection(c) : zoomSection(c);
+      node.dataset.sig = sig;
+      insp.appendChild(node);
     } finally { busy = false; }
   }
 
