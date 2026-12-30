@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bebo Cut — TTS test</title>
+<style>
+  body{background:#08090A;color:#EDF1F5;font-family:'Cairo',system-ui,Tahoma,sans-serif;margin:0;padding:24px;line-height:1.7}
+  .card{max-width:760px;margin:0 auto;background:#0D0F11;border:1px solid #20252A;border-radius:12px;padding:18px}
+  h1{font-size:18px;margin:0 0 4px}
+  p.sub{color:#8B939B;font-size:13px;margin:0 0 14px}
+  textarea{width:100%;min-height:90px;background:#08090A;border:1px solid #20252A;color:#EDF1F5;border-radius:8px;padding:10px;font:inherit;font-size:14px}
+  button{margin-top:12px;background:linear-gradient(165deg,#4BE3A2,#25AE76);border:0;color:#04140D;font-weight:700;padding:10px 18px;border-radius:8px;cursor:pointer;font:inherit}
+  button[disabled]{opacity:.5;cursor:not-allowed}
+  #log{margin-top:14px;font-size:12.5px;color:#8B939B;white-space:pre-line;background:#08090A;border:1px solid #20252A;border-radius:8px;padding:10px;min-height:60px}
+  #log b{color:#EDF1F5}
+  #out{margin-top:14px;display:none}
+  audio{width:100%}
+  .stat{font-size:12.5px;color:#8B939B;margin-top:6px}
+  a{color:#3ECF8E}
+  .err{color:#FF9B9B}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>اختبار الصوت المحلي (Piper)</h1>
+  <p class="sub">كل حاجة جوه المتصفح. أول مرة: 60 ميجا موديل + 18.7 ميجا محرك النطق، بعد كده محفوظة.</p>
+  <textarea id="txt">أهلاً بيك في بيكو كت، الصوت ده اتولد جوه المتصفح بدون إنترنت وبدون مفتاح.</textarea>
+  <button id="go" type="button">ولّد الصوت</button>
+  <div id="log">جاهز.</div>
+  <div id="out">
+    <audio id="player" controls></audio>
+    <div class="stat" id="stat"></div>
+  </div>
+</div>
+<script type="module">
+const LIB = 'https://unpkg.com/piper-tts-web@1.1.2/dist/piper-tts-web.js';
+const PIPER = 'https://unpkg.com/piper-tts-web@1.1.2/dist/piper/';
+const VOICE = 'ar_JO-kareem-medium';
+const logEl = document.getElementById('log');
+const lines = [];
+function log(s) { lines.push(s); logEl.innerHTML = lines.join('\n'); console.log('[tts-test]', s); }
+window.__tts = { done: false, error: null, duration: null, peak: null, bytes: null };
+
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go');
+  btn.disabled = true;
+  lines.length = 0;
+  const t0 = performance.now();
+  const since = () => ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  try {
+    log('<b>1/3</b> بحمّل المكتبة…');
+    const mod = await import(LIB);
+    log('<b>1/3</b> المكتبة اتحملت (' + since() + ')');
+
+    const engine = new mod.PiperWebEngine({
+      phonemizeRuntime: new mod.PhonemizeWebRuntime({ basePath: PIPER }),
+      voiceProvider: new mod.HuggingFaceVoiceProvider(),
+    });
+
+    const text = document.getElementById('txt').value.trim();
+    log('<b>2/3</b> بنطق النص وبشغّل الموديل — أول مرة بينزل 60 ميجا، استنى…');
+    const res = await engine.generate(text, VOICE, 0);
+    log('<b>2/3</b> الموديل خلّص (' + since() + ')');
+    console.log('[tts-test] response keys', res && Object.keys(res));
+
+    let blob = res.wav || res.audio || res.blob || null;
+    if (!blob && res.wavBuffer) blob = new Blob([res.wavBuffer], { type: 'audio/x-wav' });
+    if (!blob) throw new Error('مفيش WAV في النتيجة: ' + JSON.stringify(Object.keys(res || {})));
+
+    log('<b>3/3</b> بفحص الصوت…');
+    const buf = await blob.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await ctx.decodeAudioData(buf.slice(0));
+    const data = decoded.getChannelData(0);
+    let peak = 0, sum = 0;
+    for (let i = 0; i < data.length; i++) { const v = Math.abs(data[i]); if (v > peak) peak = v; sum += v * v; }
+    const rms = Math.sqrt(sum / Math.max(1, data.length));
+    const url = URL.createObjectURL(blob);
+    const player = document.getElementById('player');
+    player.src = url;
+    document.getElementById('out').style.display = 'block';
+    const stat = 'المدة ' + decoded.duration.toFixed(2) + 'ث · ' + decoded.sampleRate + 'Hz · ' +
+      (buf.byteLength / 1024).toFixed(0) + ' كيلوبايت · أعلى مستوى ' + peak.toFixed(3) + ' · RMS ' + rms.toFixed(4);
+    document.getElementById('stat').innerHTML = stat + '<br><a download="tts-test.wav" href="' + url + '">تنزيل الـWAV</a>';
+    log('<b>تم</b> ' + stat);
+    window.__tts = { done: true, error: null, duration: decoded.duration, peak, rms, bytes: buf.byteLength, sampleRate: decoded.sampleRate, url };
+  } catch (e) {
+    const msg = (e && e.message) ? e.message : String(e);
+    window.__tts = { done: false, error: msg };
+    log('<span class="err">فشل: ' + msg + '</span>');
+    console.error('[tts-test] failed', e);
+  } finally {
+    btn.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
