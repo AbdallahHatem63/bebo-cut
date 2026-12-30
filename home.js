@@ -126,7 +126,7 @@
     (t.clips || []).forEach(function (c) {
       var label = c.text ? (c.text[document.documentElement.lang === 'en' ? 'en' : 'ar'] || c.text.ar || c.text.en) : '';
       p.clips.push(textClip(textTrack, c.start || 0, c.dur || 2, label, {
-        fontSize: c.fontSize || 64, anim: c.anim || 'fade', x: c.x == null ? 0.5 : c.x, y: c.y == null ? 0.5 : c.y,
+        fontSize: c.fontSize || 64, anim: c.anim || 'none', x: c.x == null ? 0.5 : c.x, y: c.y == null ? 0.5 : c.y,
         color: c.color || '#FFFFFF', bg: !!c.bg, bgColor: c.bgColor || '#000000', align: c.align || 'center', bold: c.bold !== false,
       }));
     });
