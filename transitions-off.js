@@ -1,34 +1,49 @@
 /* Bebo Cut: the clip-transition control is hidden until the effect actually renders.
    The inspector and the assistant used to write clip.transition while nothing drew it, so the
-   control promised an effect the exported file never had. This hides the inspector row and the
-   assistant verb; both come back in the build that lands with the export proof. */
+   control promised an effect the exported file never had. This hides the inspector group (the
+   type chips and the «مدة الانتقال» slider) and the assistant verb; both come back in the build
+   that lands with the export proof. */
 (function () {
   'use strict';
 
-  function hideRow(host, el) {
-    var node = el;
-    while (node && node.parentElement && node.parentElement !== host) node = node.parentElement;
-    if (!node || node.parentElement !== host) return;
-    node.style.display = 'none';
-    node.setAttribute('data-hidden-pending', 'transition');
-    var next = node.nextElementSibling;
-    if (next) {
-      var range = next.querySelector && next.querySelector('input[type="range"]');
-      if (range && String(range.max) === '2.5') next.style.display = 'none';
+  var TYPE_NAMES = ['تلاشي متقاطع', 'انزلاق', 'تكبير', 'Cross dissolve', 'Slide', 'Zoom'];
+  var DUR_LABEL = 'مدة الانتقال';
+
+  function hide(el) {
+    if (!el || el.getAttribute('data-hidden-pending') === 'transition') return;
+    el.style.display = 'none';
+    el.setAttribute('data-hidden-pending', 'transition');
+  }
+
+  function groupOf(el) {
+    var n = el;
+    while (n && n !== document.body) {
+      if (n.classList && n.classList.contains('insp-group')) return n;
+      n = n.parentElement;
     }
+    return el;
   }
 
   function run() {
     var host = document.getElementById('inspector');
     if (!host) return;
-    var selects = host.querySelectorAll('select');
-    for (var i = 0; i < selects.length; i += 1) {
-      var sel = selects[i];
-      var isTransition = false;
-      for (var j = 0; j < sel.options.length; j += 1) {
-        if (sel.options[j].value === 'dissolve') { isTransition = true; break; }
+
+    var fields = host.querySelectorAll('.field');
+    for (var i = 0; i < fields.length; i += 1) {
+      var f = fields[i];
+      if (f.textContent.indexOf(DUR_LABEL) === 0 || f.textContent.indexOf(DUR_LABEL) > -1) {
+        hide(groupOf(f));
       }
-      if (isTransition) hideRow(host, sel);
+    }
+
+    var rows = host.querySelectorAll('.chip-row');
+    for (var j = 0; j < rows.length; j += 1) {
+      var row = rows[j];
+      var chips = row.querySelectorAll('button');
+      for (var k = 0; k < chips.length; k += 1) {
+        var label = chips[k].textContent.trim();
+        if (TYPE_NAMES.indexOf(label) !== -1) { hide(groupOf(row)); break; }
+      }
     }
   }
 
