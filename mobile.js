@@ -26,7 +26,8 @@
       /* the inspector sheet used to sit on top of the timeline, so selecting a clip hid
          the clips and every second trim gesture landed on the sheet instead of a handle;
          it now stops above the timeline so both stay usable */
-      '  .inspector-panel{height:min(40vh,320px);bottom:286px}',
+      '  .inspector-panel{height:min(40vh,320px);bottom:286px;transform:translateY(calc(100% + 290px))}',
+      '  .inspector-panel.open{transform:translateY(0)}',
       '  .tl-toolbar{padding:5px 6px}',
       '  .tl-toolbar .btn{padding:5px 9px;font-size:11px}',
       '  .tl-toolbar .btn{padding:7px 11px}',
