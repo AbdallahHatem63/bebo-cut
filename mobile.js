@@ -16,7 +16,9 @@
       '  .btn{min-height:38px}',
       '  .btn.small{min-height:34px}',
       '  .btn.icon-only{min-width:38px;min-height:38px}',
-      '  .tl-toolbar{gap:6px}',
+      /* the timeline toolbar holds twelve tools; in one scrolling row only five were
+         visible on a phone and nothing hinted that more existed, so it wraps instead */
+      '  .tl-toolbar{gap:6px;flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}',
       '  .tl-toolbar .btn{padding:7px 11px}',
       '  .clip .handle{width:20px}',
       '  .track-head{height:48px}',
