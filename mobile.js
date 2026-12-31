@@ -30,7 +30,10 @@
       '  .tl-toolbar{padding:5px 6px}',
       '  .tl-toolbar .btn{padding:5px 9px;font-size:11px}',
       '  .tl-toolbar .btn{padding:7px 11px}',
+      /* the trim handles are 20px wide, which is a small target for a finger; the visible
+         grip stays slim but the touch area around it grows to about 42px */
       '  .clip .handle{width:20px}',
+      '  .clip .handle::after{content:"";position:absolute;top:-4px;bottom:-4px;left:-11px;right:-11px}',
       '  .track-head{height:48px}',
       '  .picker-card{max-height:88vh;overflow:auto;border-radius:16px 16px 0 0}',
       /* the assistant suggestion chips scrolled sideways and the first one was cut at the
@@ -265,6 +268,29 @@
     if (b && b.textContent.trim() !== L.wav) b.textContent = L.wav;
   }
 
+  /* on a phone the timeline opened at 70px per second, so a 6 second clip was 420px wide
+     inside a 285px scroller and its right trim handle sat off-screen; the timeline now opens
+     fitted to the project width (the zoom slider value is px per second, 20..260) */
+  function fitTimeline() {
+    if (window.innerWidth > 760) return true;
+    var s = document.getElementById('tlScroll'), z = document.getElementById('zoom');
+    var b = window.__bebo;
+    if (!s || !z || !b || !b.project || !s.clientWidth) return false;
+    var dur = 0;
+    b.project.clips.forEach(function (c) {
+      var d = (c.type === 'video' || c.type === 'audio') ? (c.out - c.in) / (c.speed || 1) : c.dur;
+      var e = (c.start || 0) + (d || 0);
+      if (e > dur) dur = e;
+    });
+    if (dur < 0.5) return false;
+    var target = Math.round(Math.max(20, Math.min(260, (s.clientWidth - 8) / dur)));
+    if (Number(z.value) !== target) {
+      z.value = String(target);
+      z.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    return true;
+  }
+
   function mount() {
     injectCss();
     pinchZoom();
@@ -273,6 +299,7 @@
     exportDialogLabels();
     document.addEventListener('langchange', exportDialogLabels);
     setInterval(exportDialogLabels, 900);
+    var fitTimer = setInterval(function () { if (fitTimeline()) clearInterval(fitTimer); }, 700);
     closePreviousDialog();
     closeAssistantOnModal();
     window.addEventListener('resize', voiceLabel);
