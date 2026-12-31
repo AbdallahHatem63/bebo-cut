@@ -63,7 +63,7 @@
     var canvas;
     if (typeof OffscreenCanvas !== 'undefined') canvas = new OffscreenCanvas(w, h);
     else { canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; }
-    var gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+    var gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true });
     if (!gl) return null;
     function compile(type, src) {
       var s = gl.createShader(type);
