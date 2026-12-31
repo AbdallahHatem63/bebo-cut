@@ -369,21 +369,6 @@ async function run(msg) {
       pool.videos.set(c.assetId, drawable);
     }
 
-    // a clip transition needs the frame before the cut as well
-    const tx = RC.transitionAt ? RC.transitionAt(proj, t) : null;
-    if (tx) {
-      const tPrev = Math.max(tx.prev.start, tx.clip.start - 1 / 60);
-      const visPrev = RC.Le(proj, tPrev, {});
-      for (const v of visPrev) {
-        const c = v.clip;
-        if (c.type !== 'video') continue;
-        const src = sources.get(c.assetId);
-        if (!src) continue;
-        const d = await src.frameAt(RC.kt(c, tPrev, v.frozen));
-        if (d) pool.videos.set(c.assetId, d);
-      }
-    }
-
     const tB = performance.now();
     RC.Ge(ctx, proj, t, pool, { forExport: true });
 
