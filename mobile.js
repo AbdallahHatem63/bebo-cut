@@ -19,6 +19,12 @@
       /* the timeline toolbar holds twelve tools; in one scrolling row only five were
          visible on a phone and nothing hinted that more existed, so it wraps instead */
       '  .tl-toolbar{gap:6px;flex-wrap:wrap;overflow-x:visible;justify-content:flex-start}',
+      /* wrapping the toolbar made it 174px tall inside a 214px timeline panel, which left
+         39px for the clips and cut the clip row off the bottom of a 844px phone screen;
+         the panel gets the height back and the toolbar buttons tighten up */
+      '  .timeline-panel{height:286px}',
+      '  .tl-toolbar{padding:5px 6px}',
+      '  .tl-toolbar .btn{padding:5px 9px;font-size:11px}',
       '  .tl-toolbar .btn{padding:7px 11px}',
       '  .clip .handle{width:20px}',
       '  .track-head{height:48px}',
