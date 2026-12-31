@@ -105,8 +105,8 @@
   /* Draw one video frame through the keyer. Returns a canvas holding the keyed frame,
      or null when WebGL is unavailable so the caller can fall back to the raw frame. */
   function key(source, params) {
-    var w = source.videoWidth || source.naturalWidth || source.width;
-    var h = source.videoHeight || source.naturalHeight || source.height;
+    var w = source.videoWidth || source.naturalWidth || source.displayWidth || source.codedWidth || source.width;
+    var h = source.videoHeight || source.naturalHeight || source.displayHeight || source.codedHeight || source.height;
     if (!w || !h) return null;
     var maxSide = 1920;
     var scale = Math.min(1, maxSide / Math.max(w, h));
