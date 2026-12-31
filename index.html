@@ -621,9 +621,9 @@ html[data-theme="light"] .toast{box-shadow:0 10px 30px rgba(15,23,32,.14)}
   </div>
 
 </div>
-<script>window.__BUILD="2026-12-30-38";</script>
-<script src="render-core.js?v=2026-12-30-38"></script>
-<script src="export-core.js?v=2026-12-30-38"></script>
+<script>window.__BUILD="2026-12-31-39";</script>
+<script src="render-core.js?v=2026-12-31-39"></script>
+<script src="export-core.js?v=2026-12-31-39"></script>
 <script>var Cn=BeboExport.Cn,$t=BeboExport.$t,qs=BeboExport.qs,Xs=BeboExport.Xs,Ks=BeboExport.Ks,Ys=BeboExport.Ys,hi=BeboExport.hi,Gs=BeboExport.Gs,Zs=BeboExport.Zs;
 var Ge=BeboRender.Ge,Le=BeboRender.Le,Jt=BeboRender.Jt,Mi=BeboRender.Mi,Ti=BeboRender.Ti,ie=BeboRender.ie,Pi=BeboRender.Pi,Ii=BeboRender.Ii,ji=BeboRender.ji,Ai=BeboRender.Ai,Gt=BeboRender.Gt,kt=BeboRender.kt,W=BeboRender.W,R=BeboRender.R,Zt=BeboRender.Zt,Ye=BeboRender.Ye,Ei=BeboRender.Ei;
 
@@ -892,6 +892,24 @@ window.BeboAPI=(function(){
       if(t.clips.length){N("assistant-volume");he()}
       return{count:t.clips.length,selected:t.selected};
     },
+    captionClips:function(){return h.project?h.project.clips.filter(function(c){return c.words&&c.words.length}):[]},
+    setCaptions:function(on){
+      var list=this.captionClips();
+      list.forEach(function(c){c.opacity=on?1:0});
+      if(list.length){N("assistant-captions");he();try{_.render(h.playhead)}catch(e){}Ve()}
+      return{count:list.length,on:!!on};
+    },
+    captionState:function(){
+      var list=this.captionClips();
+      return{count:list.length,on:list.some(function(c){return (c.opacity==null?1:c.opacity)>0.01})};
+    },
+    setTransition:function(type,dur){
+      var sel=h.selection?byId(h.selection):null;
+      var list=(sel&&sel.type!=="text"&&sel.type!=="audio")?[sel]:h.project.clips.filter(function(c){return c.type==="video"||c.type==="image"});
+      list.forEach(function(c){c.transition={type:type,dur:dur||0.6}});
+      if(list.length){N("assistant-transition");he();try{_.render(h.playhead)}catch(e){}}
+      return{count:list.length,selected:!!(sel&&list.length===1&&list[0]===sel)};
+    },
     setFilter:function(f){
       var sel=h.selection?byId(h.selection):null;
       var list=(sel&&(sel.type==="video"||sel.type==="image"||sel.type==="sticker"))?[sel]:h.project.clips.filter(function(c){return c.type==="video"||c.type==="image"});
@@ -937,20 +955,20 @@ window.BeboAPI=(function(){
 })();
 
 </script>
-<script src="audio-polish.js?v=2026-12-30-38"></script>
-<script src="reframe.js?v=2026-12-30-38"></script>
-  <script src="projects.js?v=2026-12-30-38"></script>
-  <script src="export-extras.js?v=2026-12-30-38"></script>
-  <script src="themes.js?v=2026-12-30-38"></script>
-  <script src="mobile.js?v=2026-12-30-38"></script>
-  <script src="audio-export.js?v=2026-12-30-38"></script>
-<script src="recording.js?v=2026-12-30-38"></script>
-<script src="stock.js?v=2026-12-30-38"></script>
-<script src="assistant.js?v=2026-12-30-38"></script>
-<script src="tts.js?v=2026-12-30-38"></script>
-  <script src="export-watch.js?v=2026-12-30-38"></script>
-  <script src="studio.js?v=2026-12-30-38"></script>
-  <script src="home.js?v=2026-12-30-38"></script>
+<script src="audio-polish.js?v=2026-12-31-39"></script>
+<script src="reframe.js?v=2026-12-31-39"></script>
+  <script src="projects.js?v=2026-12-31-39"></script>
+  <script src="export-extras.js?v=2026-12-31-39"></script>
+  <script src="themes.js?v=2026-12-31-39"></script>
+  <script src="mobile.js?v=2026-12-31-39"></script>
+  <script src="audio-export.js?v=2026-12-31-39"></script>
+<script src="recording.js?v=2026-12-31-39"></script>
+<script src="stock.js?v=2026-12-31-39"></script>
+<script src="assistant.js?v=2026-12-31-39"></script>
+<script src="tts.js?v=2026-12-31-39"></script>
+  <script src="export-watch.js?v=2026-12-31-39"></script>
+  <script src="studio.js?v=2026-12-31-39"></script>
+  <script src="home.js?v=2026-12-31-39"></script>
 <script>
 
 (function(){
@@ -1001,6 +1019,6 @@ window.BeboAPI=(function(){
 })();
 
 </script>
-<script src="transcript.js?v=2026-12-30-38"></script>
+<script src="transcript.js?v=2026-12-31-39"></script>
 </body>
 </html>

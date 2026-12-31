@@ -119,6 +119,10 @@
       return { id: 'library', tab: tab };
     }
 
+    if (/(كابشن|كابشنس|caption|subtitle|سبتايتل)/.test(n)) return { id: 'captions' };
+
+    if (/(انتقال|انتقالات|ترانزيشن|transition)/.test(n)) return { id: 'transition' };
+
     if (/(فلتر|فلاتر|filter|سينما|دافي|بارد|ابيض واسود|حيوي|cinematic|warm|cool|mono|vivid)/.test(n)) return { id: 'filter' };
 
     if (/(جوده|quality)/.test(n)) return { id: 'quality' };
@@ -274,6 +278,34 @@
       if (!r) return T('المكتبة لسه مش محمّلة — جرّب تاني بعد ثانية.', 'The library is not loaded yet - try again in a second.');
       var names = { video: T('الفيديو', 'video'), image: T('الصور', 'images'), music: T('الموسيقى', 'music'), sfx: T('المؤثرات', 'sound effects') };
       return T('فتحت مكتبة العناصر على قسم ' + names[it.tab] + '.', 'Opened the library on ' + names[it.tab] + '.');
+    },
+
+    captions: function (b, it, raw) {
+      var n = norm(raw);
+      var st = b.captionState ? b.captionState() : null;
+      if (!st || !st.count) return T('مفيش كابشن في المشروع ده — ولّده من «كابشن تلقائي» الأول.', 'There are no captions in this project - generate them with auto captions first.');
+      var off = /(اقفل|قفل|شيل|اخفي|خفي|طفي|وقف|off|hide)/.test(n);
+      var on = /(شغل|ظهر|اظهر|رجع|on|show)/.test(n);
+      var want = off ? false : on ? true : !st.on;
+      var r = b.setCaptions(want);
+      return want
+        ? T('ظهرت الكابشن تاني (' + r.count + ' سطر).', 'Captions are visible again (' + r.count + ' lines).')
+        : T('خبيت الكابشن (' + r.count + ' سطر) — مش هيبان في الفيديو المصدّر. قول «شغل الكابشن» ترجّعه.', 'Hid the captions (' + r.count + ' lines) - they will not show in the exported video. Say "show captions" to bring them back.');
+    },
+
+    transition: function (b, it, raw) {
+      var n = norm(raw);
+      var type = /(انزلاق|سلايد|slide)/.test(n) ? 'slide'
+        : /(تكبير|زوم|zoom)/.test(n) ? 'zoom'
+        : /(بدون|شيل|من غير|none|remove)/.test(n) ? 'none'
+        : 'dissolve';
+      var dur = number(n);
+      if (dur != null && dur > 3) dur = dur / 1;
+      var r = b.setTransition(type, dur);
+      if (!r || !r.count) return T('مفيش مقطع فيديو أحط عليه انتقال.', 'There is no video clip to put a transition on.');
+      var names = { dissolve: T('تلاشي متقاطع', 'cross dissolve'), slide: T('انزلاق', 'slide'), zoom: T('تكبير', 'zoom'), none: T('بدون انتقال', 'no transition') };
+      var where = r.selected ? T('المقطع المحدد', 'the selected clip') : T(r.count + ' مقطع', r.count + ' clips');
+      return T('حطيت ' + names[type] + ' على ' + where + (type === 'none' ? '.' : ' (المدة ' + (dur || 0.6) + ' ثانية).'), 'Set ' + names[type] + ' on ' + where + (type === 'none' ? '.' : ' (' + (dur || 0.6) + 's).'));
     },
 
     filter: function (b, it, raw) {
