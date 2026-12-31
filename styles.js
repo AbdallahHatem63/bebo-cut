@@ -20,11 +20,17 @@
     return (document.documentElement.lang || 'ar').toLowerCase() === 'en' ? en : ar;
   }
 
+  function clipById(id) {
+    var bebo = global.__bebo;
+    if (!bebo || !bebo.project || !id) return null;
+    var clip = bebo.project.clips.find(function (c) { return c.id === id; });
+    return clip && clip.type === 'text' ? clip : null;
+  }
+
   function selectedTextClip() {
     var bebo = global.__bebo;
-    if (!bebo || !bebo.project || !bebo.selection) return null;
-    var clip = bebo.project.clips.find(function (c) { return c.id === bebo.selection; });
-    return clip && clip.type === 'text' ? clip : null;
+    if (!bebo || !bebo.selection) return null;
+    return clipById(bebo.selection);
   }
 
   function applyTo(clip, preset) {
@@ -38,9 +44,10 @@
     if (player && player.render) player.render(player.time);
   }
 
-  function build(clip) {
+  function build(clipId) {
     var box = document.createElement('div');
     box.id = 'styleBox';
+    box.dataset.clip = clipId;
     box.className = 'insp-group';
     box.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid var(--line)';
 
@@ -58,6 +65,8 @@
       b.textContent = T(preset.ar, preset.en);
       b.style.cssText = 'justify-content:flex-start;background:' + (preset.set.bg ? preset.set.bgColor : 'var(--panel-2)') + ';color:' + preset.set.color + ';border-color:var(--line)';
       b.onclick = function () {
+        var clip = clipById(clipId);
+        if (!clip) return;
         applyTo(clip, preset);
         redraw();
       };
@@ -65,13 +74,16 @@
     });
     box.appendChild(grid);
 
-    if (clip.words && clip.words.length) {
+    var first = clipById(clipId);
+    if (first && first.words && first.words.length) {
       var all = document.createElement('button');
       all.type = 'button';
       all.className = 'btn small ghost';
       all.style.cssText = 'margin-top:8px;width:100%';
       all.textContent = T('طبّق على كل الكابشن', 'Apply to every caption');
       all.onclick = function () {
+        var clip = clipById(clipId);
+        if (!clip) return;
         var last = null;
         global.__bebo.project.clips.forEach(function (c) {
           if (c.type === 'text' && c.words && c.words.length) {
@@ -97,10 +109,10 @@
     var clip = selectedTextClip();
     var existing = document.getElementById('styleBox');
     if (!clip) { if (existing) existing.remove(); return; }
-    if (existing && !force) return;
+    if (existing && !force && existing.dataset.clip === clip.id) return;
     rendering = true;
     if (existing) existing.remove();
-    host.appendChild(build(clip));
+    host.appendChild(build(clip.id));
     rendering = false;
   }
 
