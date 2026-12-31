@@ -26,6 +26,23 @@
       /* the assistant suggestion chips scrolled sideways and the first one was cut at the
          edge, so they wrap onto a second line instead */
       '  #asstPanel .asst-chips{flex-wrap:wrap;overflow:visible}',
+      /* dialog action rows stay pinned to the bottom of the sheet so the primary
+         button is never below the fold */
+      '  .modal-card .modal-actions{position:sticky;bottom:0;background:var(--panel);padding-top:8px;margin-top:6px;border-top:1px solid var(--line);z-index:2}',
+      /* phone topbar: export, the assistant and the voice stay in the bar, the rest
+         moves into «المزيد». Nothing is display:none without a way back to it. */
+      '  .topbar{overflow:visible!important;flex-wrap:nowrap;gap:5px;padding:0 6px}',
+      '  .topbar .btn{padding:6px 9px;font-size:12px}',
+      '  #btnHelp,#btnLang,#btnNew{display:none!important}',
+      '  #saveStateText{display:none}',
+      '  .topbar .project-name{min-width:52px;max-width:76px}',
+      '  .brand{order:0}#projectName{order:1}#saveState{order:2}.topbar-spacer{order:3}',
+      '  #btnExport{order:4}#btnMore{order:5}#btnVoice{order:6}#btnAssistant{order:7}',
+      '  #morePanel{position:fixed;top:52px;left:6px;right:6px;z-index:1200;display:none;flex-direction:column;gap:2px;',
+      '    background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px}',
+      '  #morePanel button{display:block;width:100%;text-align:start;background:none;border:none;color:var(--text);',
+      '    font:inherit;font-size:13px;padding:11px 10px;border-radius:8px}',
+      '  #morePanel button:active{background:var(--panel-2)}',
       '}',
       /* the home header now carries مساعد and صوت من النص next to the theme and language
          buttons; on a phone that row is wider than the screen, so let it wrap instead of
@@ -116,10 +133,98 @@
     }, 400);
   }
 
+  function isEn() {
+    var e = document.getElementById('btnExport');
+    return !!(e && /^[A-Za-z]/.test((e.textContent || '').trim()));
+  }
+  function T(ar, en) { return isEn() ? en : ar; }
+
+  /* the phone topbar only has room for export, the assistant and the voice; everything
+     else lives behind «المزيد» so no control is hidden with no way back to it */
+  var MORE_ITEMS = [
+    ['btnHome', 'الرئيسية', 'Home'],
+    ['btnProjects', 'المشاريع', 'Projects'],
+    ['btnNew', 'مشروع جديد', 'New project'],
+    ['btnStock', 'مكتبة العناصر', 'Library'],
+    ['btnRecord', 'تسجيل الشاشة', 'Record'],
+    ['btnTheme', 'الوضع الليلي', 'Theme'],
+    ['btnLang', 'اللغة', 'Language'],
+    ['btnHelp', 'مساعدة', 'Help']
+  ];
+
+  function moreMenu() {
+    var bar = document.querySelector('.topbar');
+    if (!bar || document.getElementById('btnMore')) return;
+    var b = document.createElement('button');
+    b.id = 'btnMore';
+    b.type = 'button';
+    b.className = 'btn ghost icon-only';
+    b.textContent = '⋯';
+    b.setAttribute('aria-label', T('المزيد', 'More'));
+    b.title = T('المزيد', 'More');
+    var panel = document.createElement('div');
+    panel.id = 'morePanel';
+    function fill() {
+      panel.replaceChildren();
+      MORE_ITEMS.forEach(function (it) {
+        var target = document.getElementById(it[0]);
+        if (!target) return;
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.textContent = T(it[1], it[2]);
+        row.onclick = function (ev) {
+          ev.stopPropagation();
+          panel.style.display = 'none';
+          target.click();
+        };
+        panel.appendChild(row);
+      });
+    }
+    b.onclick = function (ev) {
+      ev.stopPropagation();
+      if (panel.style.display === 'flex') { panel.style.display = 'none'; return; }
+      fill();
+      panel.style.display = 'flex';
+    };
+    document.addEventListener('click', function () { panel.style.display = 'none'; });
+    window.addEventListener('resize', function () { panel.style.display = 'none'; });
+    bar.appendChild(b);
+    document.body.appendChild(panel);
+  }
+
+  /* two dialogs used to stack (the voice sheet then the export sheet, for one), leaving the
+     newer one behind the older one; when a new dialog opens the previous one is closed */
+  function closePreviousDialog() {
+    var seen = null;
+    setInterval(function () {
+      var vis = [];
+      var modals = document.querySelectorAll('.modal');
+      for (var i = 0; i < modals.length; i++) {
+        var m = modals[i];
+        var st = window.getComputedStyle(m);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (m.classList.contains('hidden')) continue;
+        if (m.getBoundingClientRect().height <= 40) continue;
+        vis.push(m);
+      }
+      if (vis.length > 1 && seen) {
+        for (var j = 0; j < vis.length - 1; j++) {
+          if (vis[j] === seen || vis.indexOf(seen) > -1) {
+            vis[j].classList.add('hidden');
+            vis[j].style.display = 'none';
+          }
+        }
+      }
+      seen = vis.length ? vis[vis.length - 1] : null;
+    }, 300);
+  }
+
   function mount() {
     injectCss();
     pinchZoom();
     voiceLabel();
+    moreMenu();
+    closePreviousDialog();
     closeAssistantOnModal();
     window.addEventListener('resize', voiceLabel);
     setInterval(voiceLabel, 1200);
