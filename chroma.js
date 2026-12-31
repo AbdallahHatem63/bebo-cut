@@ -102,6 +102,38 @@
     };
   }
 
+
+  /* Upload one frame to the keyer's texture. Decoder VideoFrames (NV12/I420) can be
+     refused by texImage2D even though a canvas-backed VideoFrame is fine, so a refused
+     frame is re-drawn into a 2D canvas and uploaded from there. */
+  var scratch = null;
+
+  function scratchCanvas(w, h) {
+    if (!scratch || scratch.width !== w || scratch.height !== h) {
+      scratch = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : (function () {
+        var c = document.createElement('canvas'); c.width = w; c.height = h; return c;
+      })();
+    }
+    return scratch;
+  }
+
+  function upload(gl, source, w, h) {
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      return true;
+    } catch (e) { /* fall through to the 2D copy */ }
+    try {
+      var c = scratchCanvas(w, h);
+      var g = c.getContext('2d');
+      g.clearRect(0, 0, w, h);
+      g.drawImage(source, 0, 0, w, h);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      return true;
+    } catch (e2) {
+      return false;
+    }
+  }
+
   /* Draw one video frame through the keyer. Returns a canvas holding the keyed frame,
      or null when WebGL is unavailable so the caller can fall back to the raw frame. */
   function key(source, params) {
@@ -121,11 +153,7 @@
     var rgb = hexToRgb(p.color || '#00ff00');
     gl.viewport(0, 0, tw, th);
     gl.bindTexture(gl.TEXTURE_2D, surface.tex);
-    try {
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    } catch (e) {
-      return null;
-    }
+    if (!upload(gl, source, tw, th)) return null;
     gl.uniform3f(surface.uKey, rgb[0], rgb[1], rgb[2]);
     gl.uniform1f(surface.uStrength, Math.min(1, Math.max(0, p.strength == null ? 0.5 : p.strength)));
     gl.uniform1f(surface.uSoftness, Math.min(1, Math.max(0, p.softness == null ? 0.25 : p.softness)));
