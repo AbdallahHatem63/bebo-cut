@@ -76,9 +76,30 @@
     scroller.addEventListener('touchcancel', function () { start = null; }, { passive: true });
   }
 
+  /* the editor topbar carries «صوت من النص» next to the assistant button; on a phone the
+     row is wider than the screen and the label got cut off at the edge, so the button
+     keeps its full name on wide screens and shows «صوت» where space runs out */
+  function voiceLabel() {
+    var b = document.getElementById('btnVoice');
+    if (!b) return;
+    var cur = (b.textContent || '').trim();
+    var full = b.getAttribute('data-full') || '';
+    if (cur && cur !== 'صوت' && cur !== 'Voice') {
+      full = cur;
+      b.setAttribute('data-full', full);
+    }
+    if (!full) return;
+    var short = /[A-Za-z]/.test(full) ? 'Voice' : 'صوت';
+    var want = window.innerWidth <= 760 ? short : full;
+    if (cur !== want) b.textContent = want;
+  }
+
   function mount() {
     injectCss();
     pinchZoom();
+    voiceLabel();
+    window.addEventListener('resize', voiceLabel);
+    setInterval(voiceLabel, 1200);
     // the timeline is rebuilt on project load; re-attach when the node is replaced
     var tries = 0;
     var timer = setInterval(function () {
