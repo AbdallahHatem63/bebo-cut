@@ -27,6 +27,11 @@
          pushing buttons off the edge */
       /* the editor topbar carries export, library, recording, the assistant and the voice
          button; on a phone it was clipping them off the edge, so let it scroll instead */
+      /* the phone layout hides every ghost button in the topbar, which also hid the
+         assistant and the voice panel; those two stay reachable on a phone */
+      '@media (max-width:1000px){',
+      '  #btnAssistant,#btnVoice{display:inline-flex!important}',
+      '}',
       '@media (max-width:760px){',
       '  .topbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}',
       '  .topbar::-webkit-scrollbar{display:none}',
