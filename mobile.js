@@ -23,6 +23,9 @@
       '  .clip .handle{width:20px}',
       '  .track-head{height:48px}',
       '  .picker-card{max-height:88vh;overflow:auto;border-radius:16px 16px 0 0}',
+      /* the assistant suggestion chips scrolled sideways and the first one was cut at the
+         edge, so they wrap onto a second line instead */
+      '  #asstPanel .asst-chips{flex-wrap:wrap;overflow:visible}',
       '}',
       /* the home header now carries مساعد and صوت من النص next to the theme and language
          buttons; on a phone that row is wider than the screen, so let it wrap instead of
@@ -94,10 +97,30 @@
     if (cur !== want) b.textContent = want;
   }
 
+  /* the assistant panel carries z-index 1100 while dialogs sit at 60, so a sheet opened
+     while the assistant was up landed behind it and looked like a dead button; opening any
+     dialog now closes the assistant first */
+  function closeAssistantOnModal() {
+    setInterval(function () {
+      var p = document.getElementById('asstPanel');
+      if (!p || p.style.display === 'none') return;
+      var modals = document.querySelectorAll('.modal');
+      for (var i = 0; i < modals.length; i++) {
+        var st = window.getComputedStyle(modals[i]);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (modals[i].getBoundingClientRect().height > 40) {
+          p.style.display = 'none';
+          return;
+        }
+      }
+    }, 400);
+  }
+
   function mount() {
     injectCss();
     pinchZoom();
     voiceLabel();
+    closeAssistantOnModal();
     window.addEventListener('resize', voiceLabel);
     setInterval(voiceLabel, 1200);
     // the timeline is rebuilt on project load; re-attach when the node is replaced
