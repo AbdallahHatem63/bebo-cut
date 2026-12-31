@@ -100,6 +100,15 @@
     return box;
   }
 
+
+  function ensureCss() {
+    if (document.getElementById('styleBoxCss')) return;
+    var st = document.createElement('style');
+    st.id = 'styleBoxCss';
+    st.textContent = '@media (max-width:1000px){#styleBox button{min-height:42px;font-size:14px}#styleBox>div:first-child{margin-bottom:2px}}';
+    document.head.appendChild(st);
+  }
+
   var rendering = false;
 
   function render(force) {
@@ -117,6 +126,7 @@
   }
 
   function start() {
+    ensureCss();
     if (!document.getElementById('inspector')) { setTimeout(start, 400); return; }
     new MutationObserver(function () { render(false); }).observe(document.getElementById('inspector'), { childList: true });
     document.addEventListener('langchange', function () { render(true); });
