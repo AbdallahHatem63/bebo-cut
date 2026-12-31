@@ -263,7 +263,7 @@
       if (!list.length) {
         var e = document.createElement('div');
         e.className = 'hm-empty';
-        e.textContent = T('مفيش مشاريع لسه. ابدأ بواحد جديد فوق.', 'No projects yet. Start one above.');
+        e.textContent = T('مفيش مشاريع لسه. ابدأ بواحد جديد تحت.', 'No projects yet. Start one below.');
         grid.appendChild(e);
       }
       list.forEach(function (p) {
@@ -415,8 +415,11 @@
     tpls.id = 'hmTpls';
     renderTemplates(tpls);
 
-    wrap.appendChild(top); wrap.appendChild(h1); wrap.appendChild(news);
+    /* his own projects come first: the new-project cards and the template row both
+       sat above them, so on a phone his work was below a screen of choices */
+    wrap.appendChild(top);
     wrap.appendChild(h2); wrap.appendChild(grid);
+    wrap.appendChild(h1); wrap.appendChild(news);
     wrap.appendChild(h3); wrap.appendChild(tpls);
     root.appendChild(wrap);
     document.body.appendChild(root);

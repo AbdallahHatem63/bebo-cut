@@ -8,7 +8,7 @@
     css.id = 'mobileCss';
     css.textContent = [
       '@media (max-width:760px){',
-      '  .modal{align-items:flex-end!important;place-items:end stretch!important;padding:0!important}',
+      '  .modal{align-items:flex-end!important;place-items:end stretch!important;padding:0!important;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))!important}',
       '  .modal-card,.modal-card.wide{width:100%!important;max-width:100%!important;max-height:88vh;overflow:auto;',
       '    border-radius:16px 16px 0 0!important;border-bottom:none!important;margin:0!important;animation:sheetUp .22s ease-out}',
       '  .modal-card::before{content:"";display:block;width:44px;height:4px;border-radius:3px;background:var(--line-2);margin:8px auto 10px}',
@@ -42,7 +42,7 @@
       '  #asstPanel .asst-chips{flex-wrap:wrap;overflow:visible}',
       /* dialog action rows stay pinned to the bottom of the sheet so the primary
          button is never below the fold */
-      '  .modal-card .modal-actions{position:sticky;bottom:0;background:var(--panel);padding-top:8px;margin-top:6px;border-top:1px solid var(--line);z-index:2}',
+      '  .modal-card .modal-actions{position:sticky;bottom:0;background:var(--panel);padding-top:8px;padding-bottom:8px;margin-top:6px;border-top:1px solid var(--line);z-index:2}',
       /* phone topbar: export, the assistant and the voice stay in the bar, the rest
          moves into «المزيد». Nothing is display:none without a way back to it. */
       '  .topbar{overflow:visible!important;flex-wrap:nowrap;gap:4px;padding:0 5px}',
