@@ -22,6 +22,14 @@
       '  .track-head{height:48px}',
       '  .picker-card{max-height:88vh;overflow:auto;border-radius:16px 16px 0 0}',
       '}',
+      /* the home header now carries مساعد and صوت من النص next to the theme and language
+         buttons; on a phone that row is wider than the screen, so let it wrap instead of
+         pushing buttons off the edge */
+      '@media (max-width:600px){',
+      '  .hm-top{flex-wrap:wrap;gap:8px}',
+      '  .hm-top .btn{padding:6px 10px;font-size:12px}',
+      '  .hm-top .hm-logo{flex:1 1 auto}',
+      '}',
     ].join('\n');
     document.head.appendChild(css);
   }
