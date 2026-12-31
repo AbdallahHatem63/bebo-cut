@@ -226,11 +226,43 @@
     }, 300);
   }
 
+  /* four labels inside the export dialog are built in script without an i18n key, so they
+     stayed Arabic while the rest of the dialog switched to English (and the frame-rate and
+     audio labels had no key at all). This keeps them in the page's current language. */
+  function exportDialogLabels() {
+    var m = document.getElementById('exportModal');
+    if (!m) return;
+    var en = document.documentElement.lang === 'en';
+    var AR = {
+      fps: '\u0627\u0644\u0625\u0637\u0627\u0631\u0627\u062A/\u062B',
+      audio: '\u0627\u0644\u0635\u0648\u062A',
+      srt: '\u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0643\u0627\u0628\u0634\u0646 (.srt)',
+      wav: '\u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0635\u0648\u062A (WAV)'
+    };
+    var EN = { fps: 'Frame rate', audio: 'Audio', srt: 'Download captions (.srt)', wav: 'Download audio (WAV)' };
+    var L = en ? EN : AR;
+    var spans = m.querySelectorAll('.inline-field > span');
+    for (var i = 0; i < spans.length; i += 1) {
+      var s = spans[i];
+      if (s.getAttribute('data-i18n')) continue;
+      var t = (s.textContent || '').trim();
+      if (t === AR.fps || t === EN.fps) s.textContent = L.fps;
+      else if (t === AR.audio || t === EN.audio) s.textContent = L.audio;
+    }
+    var a = document.getElementById('btnExportSrt');
+    if (a && a.textContent.trim() !== L.srt) a.textContent = L.srt;
+    var b = document.getElementById('btnExportWav');
+    if (b && b.textContent.trim() !== L.wav) b.textContent = L.wav;
+  }
+
   function mount() {
     injectCss();
     pinchZoom();
     voiceLabel();
     moreMenu();
+    exportDialogLabels();
+    document.addEventListener('langchange', exportDialogLabels);
+    setInterval(exportDialogLabels, 900);
     closePreviousDialog();
     closeAssistantOnModal();
     window.addEventListener('resize', voiceLabel);
