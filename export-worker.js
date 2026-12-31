@@ -3,6 +3,7 @@
    the shared compositor on an OffscreenCanvas, H.264/AAC (or VP9/Opus) encoding and muxing.
    Progress and the finished MP4 travel back to the page over postMessage. */
 /* the page appends ?v=<build> to the worker URL so a new build is never served from cache */
+import './chroma.js';
 import './render-core.js';
 import './export-core.js';
 import './mp4-demux.js';
