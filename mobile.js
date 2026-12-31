@@ -25,6 +25,14 @@
       /* the home header now carries مساعد and صوت من النص next to the theme and language
          buttons; on a phone that row is wider than the screen, so let it wrap instead of
          pushing buttons off the edge */
+      /* the editor topbar carries export, library, recording, the assistant and the voice
+         button; on a phone it was clipping them off the edge, so let it scroll instead */
+      '@media (max-width:760px){',
+      '  .topbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}',
+      '  .topbar::-webkit-scrollbar{display:none}',
+      '  .topbar .project-name{min-width:84px;max-width:120px}',
+      '  .topbar .btn{padding:6px 10px;font-size:12px}',
+      '}',
       '@media (max-width:600px){',
       '  .hm-top{flex-wrap:wrap;gap:8px}',
       '  .hm-top .btn{padding:6px 10px;font-size:12px}',
