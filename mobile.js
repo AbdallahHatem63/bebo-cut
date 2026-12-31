@@ -23,6 +23,10 @@
          39px for the clips and cut the clip row off the bottom of a 844px phone screen;
          the panel gets the height back and the toolbar buttons tighten up */
       '  .timeline-panel{height:286px}',
+      /* the inspector sheet used to sit on top of the timeline, so selecting a clip hid
+         the clips and every second trim gesture landed on the sheet instead of a handle;
+         it now stops above the timeline so both stay usable */
+      '  .inspector-panel{height:min(40vh,320px);bottom:286px}',
       '  .tl-toolbar{padding:5px 6px}',
       '  .tl-toolbar .btn{padding:5px 9px;font-size:11px}',
       '  .tl-toolbar .btn{padding:7px 11px}',
