@@ -31,11 +31,11 @@
       '  .modal-card .modal-actions{position:sticky;bottom:0;background:var(--panel);padding-top:8px;margin-top:6px;border-top:1px solid var(--line);z-index:2}',
       /* phone topbar: export, the assistant and the voice stay in the bar, the rest
          moves into «المزيد». Nothing is display:none without a way back to it. */
-      '  .topbar{overflow:visible!important;flex-wrap:nowrap;gap:5px;padding:0 6px}',
-      '  .topbar .btn{padding:6px 9px;font-size:12px}',
+      '  .topbar{overflow:visible!important;flex-wrap:nowrap;gap:4px;padding:0 5px}',
+      '  .topbar .btn{padding:6px 8px;font-size:12px}',
       '  #btnHelp,#btnLang,#btnNew{display:none!important}',
       '  #saveStateText{display:none}',
-      '  .topbar .project-name{min-width:52px;max-width:76px}',
+      '  .topbar .project-name{min-width:48px;max-width:64px}',
       '  .brand{order:0}#projectName{order:1}#saveState{order:2}.topbar-spacer{order:3}',
       '  #btnExport{order:4}#btnMore{order:5}#btnVoice{order:6}#btnAssistant{order:7}',
       '  #morePanel{position:fixed;top:52px;left:6px;right:6px;z-index:1200;display:none;flex-direction:column;gap:2px;',
@@ -195,9 +195,9 @@
   /* two dialogs used to stack (the voice sheet then the export sheet, for one), leaving the
      newer one behind the older one; when a new dialog opens the previous one is closed */
   function closePreviousDialog() {
-    var seen = null;
-    setInterval(function () {
-      var vis = [];
+    var prev = [];
+    function visible() {
+      var out = [];
       var modals = document.querySelectorAll('.modal');
       for (var i = 0; i < modals.length; i++) {
         var m = modals[i];
@@ -205,17 +205,24 @@
         if (st.display === 'none' || st.visibility === 'hidden') continue;
         if (m.classList.contains('hidden')) continue;
         if (m.getBoundingClientRect().height <= 40) continue;
-        vis.push(m);
+        out.push(m);
       }
-      if (vis.length > 1 && seen) {
-        for (var j = 0; j < vis.length - 1; j++) {
-          if (vis[j] === seen || vis.indexOf(seen) > -1) {
-            vis[j].classList.add('hidden');
-            vis[j].style.display = 'none';
-          }
+      return out;
+    }
+    setInterval(function () {
+      var vis = visible();
+      if (vis.length > 1) {
+        var fresh = vis.filter(function (m) { return prev.indexOf(m) === -1; });
+        if (fresh.length) {
+          vis.forEach(function (m) {
+            if (fresh.indexOf(m) === -1) {
+              m.classList.add('hidden');
+              m.style.display = 'none';
+            }
+          });
         }
       }
-      seen = vis.length ? vis[vis.length - 1] : null;
+      prev = visible();
     }, 300);
   }
 
